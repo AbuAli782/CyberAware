@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>مراقب الويب المظلم | Dark Web Scanner</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <header></header>
+    <main class="container">
+        <div class="fade-in" style="margin-top: 3rem; max-width: 900px; margin-left: auto; margin-right: auto;">
+
+            <div style="text-align: center; margin-bottom: 3rem;">
+                <div style="font-size: 5rem; color: var(--accent); margin-bottom: 1rem;">
+                    <i class="fas fa-user-secret"></i>
+                </div>
+                <h1 class="glow-text">هل تم تسريب بياناتك؟</h1>
+                <p>ابحث في ملايين السجلات المسربة على "الويب المظلم" لمعرفة ما إذا كانت كلمة مرورك مكشوفة.</p>
+            </div>
+
+            <div class="bg-glass" style="padding: 3rem;">
+                <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+                    <input type="email" id="email-input" placeholder="example@gmail.com"
+                        style="font-size: 1.2rem; padding: 1rem;">
+                    <button class="btn btn-primary" style="font-size: 1.2rem; min-width: 150px;"
+                        onclick="searchBreach()">
+                        فحص الآن
+                    </button>
+                </div>
+
+                <p style="font-size: 0.9rem; color: var(--text-muted);"><i class="fas fa-lock"></i> نحن لا نقوم بتخزين
+                    بريدك الإلكتروني. البحث يتم بشكل آمن ومحاكى.</p>
+            </div>
+
+            <div id="loader" style="text-align: center; padding: 3rem; display: none;">
+                <i class="fas fa-skull-crossbones fa-spin" style="font-size: 3rem; color: var(--text-muted);"></i>
+                <p style="margin-top: 1rem;">جاري البحث في قواعد البيانات المسربة...</p>
+            </div>
+
+            <div id="results-area" style="display: none; margin-top: 3rem;">
+
+                <!-- Danger Alert -->
+                <div id="alert-box"
+                    style="background: rgba(255, 0, 85, 0.1); border: 1px solid var(--accent); padding: 2rem; border-radius: 12px; text-align: center; margin-bottom: 2rem;">
+                    <h2 style="color: var(--accent);">Oh no! Pwned!</h2>
+                    <p style="font-size: 1.2rem;">تم العثور على بريدك في <span id="breach-count"
+                            style="font-weight: bold;">3</span> تسريبات بيانات.</p>
+                </div>
+
+                <!-- Breach List -->
+                <div id="breach-list">
+                    <!-- Cards Injected -->
+                </div>
+
+                <div style="margin-top: 2rem; text-align: center;">
+                    <h3>ماذا يجب أن تفعل؟</h3>
+                    <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1rem;">
+                        <a href="tools.html" class="btn btn-outline">تغيير كلمة المرور الآن</a>
+                        <a href="quiz.html" class="btn btn-outline">تعلم كيفية حماية حسابك</a>
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="safe-area" style="display: none; margin-top: 3rem; text-align: center;">
+                <div style="font-size: 4rem; color: var(--success); margin-bottom: 1rem;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h2>أخبار جيدة!</h2>
+                <p>لم يتم العثور على بريدك في أي تسريب معروف.</p>
+                <button class="btn btn-primary" style="margin-top: 1rem;" onclick="location.reload()">فحص بريد
+                    آخر</button>
+            </div>
+
+        </div>
+    </main>
+    <footer></footer>
+
+    <script src="../js/main.js"></script>
+    <script>
+        function searchBreach() {
+            const email = document.getElementById('email-input').value;
+            if (!email) return alert('الرجاء إدخال البريد الإلكتروني');
+
+            document.getElementById('results-area').style.display = 'none';
+            document.getElementById('safe-area').style.display = 'none';
+            document.getElementById('loader').style.display = 'block';
+
+            // Simulate API logic
+            setTimeout(() => {
+                document.getElementById('loader').style.display = 'none';
+
+                // Demo Logic: 50/50 chance
+                const isPwned = Math.random() > 0.4; // 60% chance of breach for demo
+
+                if (isPwned) {
+                    showBreaches(email);
+                } else {
+                    document.getElementById('safe-area').style.display = 'block';
+                }
+
+            }, 2500);
+        }
+
+        function showBreaches(email) {
+            const view = document.getElementById('results-area');
+            const list = document.getElementById('breach-list');
+            view.style.display = 'block';
+
+            const count = Math.floor(Math.random() * 4) + 1; // 1-4 breaches
+            document.getElementById('breach-count').innerText = count;
+
+            const possibleBreaches = [
+                { name: "LinkedIn", date: "June 2021", data: "Email addresses, Passwords, Job titles" },
+                { name: "Adobe", date: "October 2013", data: "Email addresses, Password hints, Usernames" },
+                { name: "Canva", date: "May 2019", data: "Email addresses, Names, Cities, Passwords (bcrypt)" },
+                { name: "Dropbox", date: "Mid-2012", data: "Email addresses, Hashed passwords" },
+                { name: "Facebook", date: "April 2021", data: "Phone numbers, Full names, Locations, Email addresses" }
+            ];
+
+            // Shuffle and slice
+            const breaches = possibleBreaches.sort(() => 0.5 - Math.random()).slice(0, count);
+
+            list.innerHTML = '';
+            breaches.forEach(b => {
+                list.innerHTML += `
+                    <div style="background: var(--bg-card); padding: 1.5rem; border-radius: 8px; border-bottom: 4px solid var(--accent); margin-bottom: 1rem; display: flex; align-items: flex-start; gap: 1rem;"> 
+                        <div style="font-size: 2rem; color: var(--text-muted);"><i class="fas fa-building"></i></div>
+                        <div>
+                            <h3 style="margin-bottom: 0.2rem;">${b.name}: ${b.date}</h3>
+                            <p style="font-size: 0.9rem; color: var(--accent); font-weight: bold;">Leaked: ${b.data}</p>
+                            <p style="font-size: 0.8rem; color: var(--text-muted);">تم تسريب قاعدة البيانات ونشرها على أحد منتديات القرصنة.</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+    </script>
+</body>
+
+</html>

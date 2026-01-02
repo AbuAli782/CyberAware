@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>المنشئ الذكي للاختبارات | AI Quiz Creator</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Reem+Kufi:wght@700&family=Amiri:wght@400;700&display=swap"
+        rel="stylesheet">
+
+    <!-- PDF.js & Mammoth.js with cross-origin anonymous to prevent CORS issues on some setups -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous"></script>
+    <script>
+        // Set worker src immediately if lib loaded
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"
+        crossorigin="anonymous"></script>
+
+    <style>
+        :root {
+            --glass-bg: rgba(15, 23, 42, 0.95);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --neon-blue: #00f0ff;
+            --neon-purple: #bd00ff;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+        }
+
+        body {
+            background-image: url('../assets/hero-bg.jpg');
+            background-size: cover;
+            background-attachment: fixed;
+            font-family: 'Cairo', sans-serif;
+            color: var(--text-primary);
+        }
+
+        /* --- LAYOUT --- */
+        .creator-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 900px) {
+            .creator-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+            opacity: 0.7;
+        }
+
+        /* --- TABS --- */
+        .tabs-header {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.5rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 1rem 1.5rem;
+            transition: 0.3s;
+            font-family: 'Cairo';
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn:hover {
+            color: #fff;
+        }
+
+        .tab-btn.active {
+            color: var(--neon-blue);
+            border-bottom-color: var(--neon-blue);
+        }
+
+        /* --- INPUTS --- */
+        .file-drop-zone {
+            border: 2px dashed rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            padding: 4rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            color: var(--text-secondary);
+            margin-top: 1rem;
+        }
+
+        .file-drop-zone:hover {
+            border-color: var(--neon-blue);
+            background: rgba(0, 240, 255, 0.05);
+            transform: translateY(-2px);
+        }
+
+        textarea {
+            width: 100%;
+            height: 250px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            color: #fff;
+            font-family: 'Cairo';
+            font-size: 1rem;
+            line-height: 1.6;
+            resize: vertical;
+            transition: 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.1);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: white;
+            font-family: 'Cairo';
+            transition: 0.3s;
+        }
+
+        .form-input:focus {
+            border-color: var(--neon-blue);
+            outline: none;
+        }
+
+        /* --- SETTINGS --- */
+        .setting-row {
+            margin-bottom: 1.5rem;
+        }
+
+        .setting-row label {
+            display: block;
+            margin-bottom: 0.8rem;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #333;
+            transition: .4s;
+            border-radius: 34px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--neon-blue);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(24px);
+        }
+
+        /* --- RUNNER --- */
+        .quiz-runner {
+            display: none;
+            max-width: 950px;
+            margin: 3rem auto;
+        }
+
+        .timer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(90deg, #1a3c6e, #243b55);
+            color: #fff;
+            padding: 1.2rem 2.5rem;
+            border-radius: 16px 16px 0 0;
+            font-weight: 700;
+            font-size: 1.1rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .q-card {
+            background: #fff;
+            color: #333;
+            padding: 3rem;
+            border-radius: 0 0 16px 16px;
+            min-height: 500px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .q-text-display {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            line-height: 1.6;
+            color: #1a202c;
+            margin-bottom: 2.5rem;
+        }
+
+        .opt-btn {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 1.2rem 1.5rem;
+            margin: 1rem 0;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: #f8fafc;
+            text-align: right;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #475569;
+            position: relative;
+        }
+
+        .opt-btn:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+            transform: translateX(-5px);
+        }
+
+        .opt-btn.sel {
+            background: #3b82f6;
+            color: #fff;
+            border-color: #2563eb;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .opt-btn.right {
+            background: #dcfce7;
+            border-color: #22c55e;
+            color: #166534;
+        }
+
+        .opt-btn.wrong {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+
+        .q-timer-badge {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-right: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* --- RESULTS --- */
+        .result-frame {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .result-circle {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .result-inner {
+            width: 170px;
+            height: 170px;
+            background: #0f172a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            z-index: 2;
+        }
+    </style>
+</head>
+
+<body>
+    <header></header>
+
+    <main class="container">
+        <!-- HEADER -->
+        <div class="text-center" style="text-align: center; margin-bottom: 4rem; padding-top: 2rem;">
+            <div
+                style="font-size: 3.5rem; margin-bottom: 1rem; font-family: 'Reem Kufi'; background: linear-gradient(90deg, #fff, var(--neon-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 20px rgba(0, 240, 255, 0.3);">
+                <i class="fas fa-brain"></i> المنشئ الذكي للاختبارات
+            </div>
+            <p
+                style="color: var(--text-secondary); font-size: 1.3rem; max-width: 700px; margin: 0 auto; line-height: 1.8;">
+                نظام توليد اختبارات متقدم يدعم تحليل المستندات (PDF / Word) والنصوص باستخدام الذكاء الاصطناعي.
+            </p>
+        </div>
+
+        <!-- STAGE 1: CREATOR DASHBOARD -->
+        <div id="dashboard-view" class="creator-grid">
+
+            <!-- LEFT: INPUT -->
+            <div class="glass-card">
+                <div class="tabs-header">
+                    <button class="tab-btn active" onclick="switchTab('text')"><i class="fas fa-keyboard"></i> إدخال نص
+                        مباشر</button>
+                    <button class="tab-btn" onclick="switchTab('file')"><i class="fas fa-file-upload"></i> رفع ملف
+                        (PDF/Word)</button>
+                </div>
+
+                <div id="tab-text">
+                    <textarea id="content-text"
+                        placeholder="الصق محتوى الدرس، المقالة، أو البحث هنا... سيقوم الذكاء الاصطناعي بقراءته وتوليد أسئلة دقيقة حوله."></textarea>
+                    <div
+                        style="text-align: left; color: #666; font-size: 0.9rem; margin-top: 10px; display:flex; justify-content:space-between;">
+                        <span><i class="fas fa-info-circle"></i> يدعم حتى 15,000 كلمة</span>
+                        <span>عدد الكلمات: <span id="word-count" style="color:var(--neon-blue)">0</span></span>
+                    </div>
+                </div>
+
+                <div id="tab-file" style="display: none;">
+                    <div class="file-drop-zone" onclick="document.getElementById('file-input').click()">
+                        <i class="fas fa-cloud-upload-alt fa-4x"
+                            style="margin-bottom: 1.5rem; color: var(--neon-blue); filter: drop-shadow(0 0 10px var(--neon-blue));"></i>
+                        <h3 style="font-size: 1.4rem; color: #fff; margin-bottom: 0.5rem;">اضغط هنا لرفع الملف</h3>
+                        <p style="font-size: 1rem; color: #aaa;">يدعم: PDF, DOCX, TXT</p>
+                        <p style="font-size: 0.8rem; color: #666; margin-top: 1rem;">(سيتم استخراج النص تلقائياً)</p>
+                        <input type="file" id="file-input" hidden accept=".pdf,.docx,.txt" onchange="handleFile(this)">
+                    </div>
+
+                    <div id="parsing-status"
+                        style="margin-top: 2rem; display: none; padding: 1.5rem; background: rgba(0, 255, 136, 0.1); border: 1px solid rgba(0, 255, 136, 0.3); border-radius: 12px; text-align: center;">
+                        <i class="fas fa-check-circle"
+                            style="color: #00ff88; font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+                        <h4 style="margin: 0; color: #fff;">تم استخراج النص بنجاح!</h4>
+                        <p style="margin: 5px 0 0 0; color: #ccc;" id="filename-disp">filename.pdf</p>
+                        <button onclick="switchTab('text')" class="btn btn-outline"
+                            style="margin-top: 10px; font-size: 0.8rem; padding: 5px 15px;">مراجعة النص
+                            المستخرج</button>
+                    </div>
+
+                    <div id="parsing-loading" style="margin-top: 2rem; display: none; text-align: center;">
+                        <i class="fas fa-spinner fa-spin fa-2x" style="color: var(--neon-blue);"></i>
+                        <p style="margin-top: 10px;">جاري معالجة الملف...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: ADVANCED CONFIGURATION -->
+            <div class="glass-card" style="padding: 1.5rem; overflow-y: auto; max-height: 800px;">
+                <h3
+                    style="margin-bottom: 1.5rem; color: var(--neon-blue); font-family:'Reem Kufi'; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1rem;">
+                    <i class="fas fa-cogs"></i> مركز إعداد الاختبار
+                </h3>
+
+                <!-- SECTION 1: IDENTITY -->
+                <div class="config-section">
+                    <h4 class="config-title"><i class="fas fa-id-card"></i> البيانات الأساسية</h4>
+
+                    <div class="setting-row">
+                        <label>عنوان الاختبار</label>
+                        <input type="text" id="topic-title" class="form-input" placeholder="مثال: أمن السحابة">
+                    </div>
+                    <div class="setting-row">
+                        <label>اسم الطالب (للشهادة)</label>
+                        <input type="text" id="student-name" class="form-input" placeholder="الاسم الثلاثي">
+                    </div>
+                </div>
+
+                <!-- SECTION 2: STRUCTURE -->
+                <div class="config-section">
+                    <h4 class="config-title"><i class="fas fa-project-diagram"></i> هيكل الأسئلة</h4>
+
+                    <div class="setting-row">
+                        <label>عدد الأسئلة (Max: 100)</label>
+                        <div class="range-wrap">
+                            <input type="number" id="q-count-input" class="form-input" value="10" min="1" max="100">
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <label>مستوى الصعوبة</label>
+                        <select id="difficulty" class="form-input">
+                            <option value="Beginner">مبتدئ (Beginner)</option>
+                            <option value="Basic">أساسي (Basic)</option>
+                            <option value="Medium" selected>متوسط (Intermediate)</option>
+                            <option value="Advanced">متقدم (Advanced)</option>
+                            <option value="Expert">خبير (Expert)</option>
+                        </select>
+                    </div>
+
+                    <div class="setting-row">
+                        <label>نوع الأسئلة</label>
+                        <select id="q-type" class="form-input">
+                            <option value="mcq" selected>اختيار من متعدد (MCQ)</option>
+                            <option value="tf">صح أو خطأ (True/False)</option>
+                            <option value="mix">مختلط (Mixed Cocktail)</option>
+                        </select>
+                    </div>
+
+                    <div class="setting-row">
+                        <label>اللغة المفضلة للأسئلة</label>
+                        <select id="q-lang" class="form-input">
+                            <option value="Arabic" selected>العربية (Arabic)</option>
+                            <option value="English">الإنجليزية (English)</option>
+                            <option value="Mixed">مختلط (Technical Terms)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: TIMING & SCORING -->
+                <div class="config-section">
+                    <h4 class="config-title"><i class="fas fa-stopwatch"></i> التوقيت والدرجات</h4>
+
+                    <div class="setting-row">
+                        <label>وقت السؤال (ثواني) <small>(0 = مفتوح)</small></label>
+                        <input type="number" id="time-limit-input" class="form-input" value="30" min="0" max="600">
+                    </div>
+
+                    <div class="setting-row">
+                        <label>درجة النجاح (%)</label>
+                        <div style="display:flex; gap:10px; align-items:center;">
+                            <input type="range" id="pass-score" min="10" max="100" value="60"
+                                oninput="document.getElementById('pass-disp').innerText=this.value+'%'" style="flex:1">
+                            <span id="pass-disp" style="background:#333; padding:2px 8px; border-radius:4px;">60%</span>
+                        </div>
+                    </div>
+
+                    <div class="setting-row checkbox-row">
+                        <label for="negative-marking">خصم درجات عند الخطأ (-1)</label>
+                        <input type="checkbox" id="negative-marking" class="check-input">
+                    </div>
+                </div>
+
+                <!-- SECTION 4: BEHAVIOR -->
+                <div class="config-section">
+                    <h4 class="config-title"><i class="fas fa-gamepad"></i> سلوك الاختبار</h4>
+
+                    <div class="setting-row checkbox-row">
+                        <label for="instant-feedback">التصحيح الفوري والشرح</label>
+                        <input type="checkbox" id="instant-feedback" class="check-input">
+                    </div>
+
+                    <div class="setting-row checkbox-row">
+                        <label for="allow-backtrack">السماح بالعودة للسابق</label>
+                        <input type="checkbox" id="allow-backtrack" class="check-input" checked>
+                    </div>
+
+                    <div class="setting-row checkbox-row">
+                        <label for="shuffle-q">خلط ترتيب الأسئلة</label>
+                        <input type="checkbox" id="shuffle-q" class="check-input" checked>
+                    </div>
+                </div>
+
+                <style>
+                    .config-section {
+                        background: rgba(0, 0, 0, 0.2);
+                        border-radius: 8px;
+                        padding: 1rem;
+                        margin-bottom: 1rem;
+                        border: 1px solid rgba(255, 255, 255, 0.05);
+                    }
+
+                    .config-title {
+                        font-size: 1rem;
+                        color: #aaa;
+                        margin: 0 0 1rem 0;
+                        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                        padding-bottom: 0.5rem;
+                    }
+
+                    .checkbox-row {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        margin-bottom: 0.8rem;
+                    }
+
+                    .check-input {
+                        width: 20px;
+                        height: 20px;
+                        accent-color: var(--neon-blue);
+                        cursor: pointer;
+                    }
+                </style>
+
+                <button onclick="createQuiz()" class="btn btn-primary"
+                    style="width: 100%; padding: 1.2rem; font-size: 1.2rem; margin-top: 1rem; border-radius: 12px; font-weight: bold; background: linear-gradient(45deg, var(--neon-blue), #2563eb); border:none; box-shadow: 0 5px 15px rgba(0, 240, 255, 0.4);">
+                    <i class="fas fa-rocket"></i> بدء التوليد الذكي
+                </button>
+            </div>
+        </div>
+
+        <!-- STAGE 1.5: LOADING -->
+        <div id="loading-view" style="display: none; text-align: center; margin-top: 5rem;">
+            <div class="spinner"
+                style="border-top-color: var(--neon-blue); width: 80px; height: 80px; border-width: 6px; margin: 0 auto 2rem;">
+            </div>
+            <h2 class="glow-text" style="font-size: 2rem;">جاري هندسة الأسئلة بالذكاء الاصطناعي...</h2>
+            <p id="loading-txt" style="color: var(--text-secondary); font-size: 1.2rem;">يقوم المحرك بتحليل السياق
+                واستخراج المفاهيم الأساسية</p>
+        </div>
+
+        <!-- STAGE 2: RUNNER -->
+        <div id="runner-view" class="quiz-runner">
+            <div class="timer-header">
+                <div style="display: flex; align-items: center;">
+                    <i class="fas fa-clock fa-lg" style="margin-left: 10px; color: var(--neon-blue);"></i>
+                    <span id="timer-disp" style="font-family: 'Courier New', monospace; font-size: 1.4rem;">00:00</span>
+                    <span id="q-timer-header"
+                        style="display:none; margin-right:25px; border-right: 1px solid rgba(255,255,255,0.2); padding-right: 25px;">
+                        <span class="q-timer-badge">الوقت للسؤال</span>
+                        <span id="q-timer-val"
+                            style="font-family: 'Courier New', monospace; font-size: 1.4rem; color: #ffeb3b;">30s</span>
+                    </span>
+                </div>
+                <div><span id="q-idx-disp"
+                        style="background: rgba(255,255,255,0.2); padding: 5px 15px; border-radius: 20px;">1 / 10</span>
+                </div>
+            </div>
+
+            <div class="q-card">
+                <div
+                    style="height: 8px; background: #e2e8f0; border-radius: 10px; margin-bottom: 2.5rem; overflow: hidden;">
+                    <div id="progress-bar"
+                        style="height: 100%; background: linear-gradient(90deg, #3b82f6, #8b5cf6); width: 0%; transition: width 0.5s ease;">
+                    </div>
+                </div>
+
+                <div class="q-text-display" id="q-text">-</div>
+
+                <div id="options-container"></div>
+
+                <div id="feedback-area"
+                    style="display: none; margin-top: 2rem; padding: 1.5rem; background: #f0fdf4; border-radius: 12px; border: 1px solid #bbf7d0;">
+                    <h4 style="margin: 0 0 0.5rem 0; color: #166534;"><i class="fas fa-lightbulb"></i> شرح توضيحي:</h4>
+                    <p id="feedback-text" style="color: #334155; margin: 0; line-height: 1.6;"></p>
+                </div>
+
+                <div style="margin-top: 3rem; display: flex; justify-content: flex-end;">
+                    <button class="btn btn-primary" id="next-btn" onclick="nextQ()" disabled
+                        style="padding: 1rem 3rem; font-size: 1.1rem;">
+                        السؤال التالي <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <button class="btn btn-primary" id="finish-btn" onclick="finishQuiz()"
+                        style="display: none; padding: 1rem 3rem; font-size: 1.1rem; background: var(--success); border-color: var(--success);">
+                        عرض النتيجة <i class="fas fa-flag-checkered"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STAGE 3: PROFESSIONAL RESULTS -->
+        <div id="results-view" style="display: none; max-width: 900px; margin: 3rem auto;">
+            <div class="result-frame">
+                <h1 style="color: #fff; font-family: 'Reem Kufi'; font-size: 3rem; margin-bottom: 2rem;">تقرير الأداء
+                    الاحترافي</h1>
+
+                <div class="result-grid"
+                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center;">
+                    <!-- Chart -->
+                    <div class="result-circle">
+                        <div class="result-inner">
+                            <span id="final-score"
+                                style="font-size: 3.5rem; font-weight: bold; background: linear-gradient(to bottom, #fff, #999); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">0%</span>
+                            <span style="color: var(--text-secondary);">النتيجة</span>
+                        </div>
+                    </div>
+
+                    <!-- Stats -->
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <div class="stat-card"
+                            style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); padding: 1rem; border-radius: 12px; display:flex; justify-content:space-between; align-items:center;">
+                            <span style="color:#34d399"><i class="fas fa-check-circle"></i> إجابات صحيحة</span>
+                            <span id="correct-count"
+                                style="font-size: 1.5rem; font-weight: bold; color: #34d399;">0</span>
+                        </div>
+                        <div class="stat-card"
+                            style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); padding: 1rem; border-radius: 12px; display:flex; justify-content:space-between; align-items:center;">
+                            <span style="color:#f87171"><i class="fas fa-times-circle"></i> إجابات خاطئة</span>
+                            <span id="wrong-count"
+                                style="font-size: 1.5rem; font-weight: bold; color: #f87171;">0</span>
+                        </div>
+                        <div class="stat-card"
+                            style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); padding: 1rem; border-radius: 12px; display:flex; justify-content:space-between; align-items:center;">
+                            <span style="color:#60a5fa"><i class="fas fa-clock"></i> الوقت المستغر</span>
+                            <span id="time-taken"
+                                style="font-size: 1.2rem; font-weight: bold; color: #60a5fa;">00:00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons-grid"
+                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 3rem;">
+                    <button class="btn btn-outline" onclick="reviewQuiz()"><i class="fas fa-list-alt"></i> مراجعة
+                        الأسئلة</button>
+                    <button class="btn btn-primary" onclick="generateCertificate()"><i class="fas fa-file-pdf"></i>
+                        تحميل الشهادة</button>
+                    <button class="btn btn-outline" onclick="restartQuiz()"><i class="fas fa-redo"></i> اعادة
+                        المحاولة</button>
+                    <button class="btn btn-outline" onclick="location.reload()"><i class="fas fa-plus"></i> اختبار
+                        جديد</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STAGE 4: REVIEW VIEW -->
+        <div id="review-view" style="display: none; max-width: 900px; margin: 3rem auto;">
+            <div class="glass-card">
+                <div style="display:flex; justify-content:space-between; margin-bottom:2rem;">
+                    <h2 style="color:var(--neon-blue);">مراجعة الإجابات</h2>
+                    <button class="btn btn-outline"
+                        onclick="document.getElementById('review-view').style.display='none'; document.getElementById('results-view').style.display='block';">عودة
+                        للنتائج</button>
+                </div>
+                <div id="review-container"></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/quiz_ai.js"></script>
+
+    <script>
+        // --- AUTH & STATE ---
+        let config = {
+            content: "", topic: "", name: "", count: 10, difficulty: "Medium", type: 'mcq',
+            lang: 'Arabic', feedback: false, timePerQ: 0,
+            allowBacktrack: true, negativeMarking: false, passScore: 60,
+            questionTimer: null
+        };
+        let quiz = null, currentIdx = 0, score = 0, timer = 0, timerInterval = null, qTimerVal = 0, userAnswers = [];
+
+        function switchTab(mode) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('tab-text').style.display = mode === 'text' ? 'block' : 'none';
+            document.getElementById('tab-file').style.display = mode === 'file' ? 'block' : 'none';
+        }
+
+        document.getElementById('content-text').addEventListener('input', function () {
+            document.getElementById('word-count').innerText = this.value.trim() === '' ? 0 : this.value.trim().split(/\s+/).length;
+        });
+        function updateRange(id, val) { document.getElementById(id).innerText = val; }
+
+        // --- FILE PARSING (ROBUST) ---
+        async function handleFile(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            document.getElementById('parsing-loading').style.display = 'block';
+            document.getElementById('parsing-status').style.display = 'none';
+
+            let extractedText = "";
+            const fileName = file.name.toLowerCase();
+
+            try {
+                // Determine Handler based on extension OR type for safety
+                if (fileName.endsWith('.pdf') || file.type === "application/pdf") {
+                    if (typeof pdfjsLib === 'undefined') throw new Error("مكتبة قراءة PDF لم يتم تحميلها بعد. يرجى الانتظار أو التحقق من الإنترنت.");
+                    extractedText = await extractPdfText(file);
+                }
+                else if (fileName.endsWith('.docx') || file.type.includes("word")) {
+                    if (typeof mammoth === 'undefined') throw new Error("مكتبة قراءة Word لم يتم تحميلها بعد.");
+                    extractedText = await extractDocxText(file);
+                }
+                else {
+                    // TXT Fallback
+                    extractedText = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = (e) => resolve(e.target.result);
+                        reader.onerror = () => reject(new Error("فشل القراءة المباشرة"));
+                        reader.readAsText(file);
+                    });
+                }
+
+                if (!extractedText || extractedText.trim().length < 20) throw new Error("النص المستخرج فارغ أو قصير جداً. قد يكون الملف عبارة عن صور (Scanned).");
+
+                document.getElementById('content-text').value = extractedText;
+                document.getElementById('word-count').innerText = extractedText.trim().split(/\s+/).length;
+                document.getElementById('parsing-loading').style.display = 'none';
+                document.getElementById('parsing-status').style.display = 'block';
+                document.getElementById('filename-disp').innerText = file.name;
+
+            } catch (err) {
+                console.error("File Parse Error:", err);
+                document.getElementById('parsing-loading').style.display = 'none';
+                alert(`عذراً، فشلت قراءة الملف الآلية.\nالسبب: ${err.message}\n\nالحل: من فضلك انسخ النص من الملف يدوياً والصقه في خانة "إدخال نص مباشر".`);
+                switchTab('text');
+            }
+        }
+
+        async function extractPdfText(file) {
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+            let fullText = "";
+            const maxPages = Math.min(pdf.numPages, 10); // Safe limit
+            for (let i = 1; i <= maxPages; i++) {
+                const page = await pdf.getPage(i);
+                const textContent = await page.getTextContent();
+                fullText += textContent.items.map(s => s.str).join(' ') + "\n";
+            }
+            return fullText;
+        }
+
+        async function extractDocxText(file) {
+            const arrayBuffer = await file.arrayBuffer();
+            const result = await mammoth.extractRawText({ arrayBuffer });
+            return result.value;
+        }
+
+        // --- QUIZ LOGIC ---
+        async function createQuiz() {
+            console.log("CreateQuiz Called");
+            try {
+                // Identity
+                const nameInput = document.getElementById('student-name');
+                const topicInput = document.getElementById('topic-title');
+
+                if (!nameInput || !topicInput) {
+                    alert("Error: Missing input fields in HTML. Please reload.");
+                    return;
+                }
+
+                config.name = nameInput.value;
+                config.topic = topicInput.value;
+
+                // Structure
+                config.count = parseInt(document.getElementById('q-count-input').value) || 10;
+                config.difficulty = document.getElementById('difficulty').value;
+                config.type = document.getElementById('q-type').value;
+                config.lang = document.getElementById('q-lang').value;
+                config.content = document.getElementById('content-text').value;
+
+                // Logic & Timing
+                config.timePerQ = parseInt(document.getElementById('time-limit-input').value) || 0;
+                config.passScore = parseInt(document.getElementById('pass-score').value) || 60;
+                config.negativeMarking = document.getElementById('negative-marking').checked;
+
+                // Behavior
+                config.feedback = document.getElementById('instant-feedback').checked;
+                config.allowBacktrack = document.getElementById('allow-backtrack').checked;
+                const shuffleQ = document.getElementById('shuffle-q').checked;
+
+                if (!config.name || !config.topic) return alert("الرجاء إدخال اسم الطالب وعنوان الاختبار (Topic) للمتابعة.");
+                if (!config.content && config.topic.length < 3) return alert("الرجاء إدخال نص المحتوى أو كتابة عنوان واضح للموضوع.");
+
+                document.getElementById('dashboard-view').style.display = 'none';
+                document.getElementById('loading-view').style.display = 'block';
+
+                // Generate
+                console.log("Sending Config to AI:", config);
+                const data = await AIQuiz.generate(config);
+
+                if (!data || !data.questions || data.questions.length === 0) {
+                    console.error("No JSON Data Returned", data);
+                    alert("فشل التوليد: لم يستجب الذكاء الاصطناعي أو حدث خطأ في الشبكة.\n\nتأكد من الاتصال بالإنترنت وحاول مرة أخرى.");
+                    document.getElementById('loading-view').style.display = 'none';
+                    document.getElementById('dashboard-view').style.display = 'grid';
+                    return;
+                }
+
+                quiz = data;
+
+                // Client-side Question Shuffling
+                if (shuffleQ) {
+                    for (let i = quiz.questions.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [quiz.questions[i], quiz.questions[j]] = [quiz.questions[j], quiz.questions[i]];
+                    }
+                }
+
+                startRunner();
+
+            } catch (err) {
+                console.error("CRITICAL QUIZ ERROR:", err);
+                alert("حدث خطأ غير متوقع في النظام:\n" + err.message);
+                document.getElementById('loading-view').style.display = 'none';
+                document.getElementById('dashboard-view').style.display = 'grid';
+            }
+        }
+
+        function startRunner() {
+            document.getElementById('loading-view').style.display = 'none';
+            document.getElementById('runner-view').style.display = 'block';
+
+            currentIdx = 0; score = 0; timer = 0; userAnswers = new Array(quiz.questions.length).fill(null);
+
+            renderQ();
+
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timer++;
+                const m = Math.floor(timer / 60).toString().padStart(2, '0');
+                const s = (timer % 60).toString().padStart(2, '0');
+                document.getElementById('timer-disp').innerText = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function renderQ() {
+            const q = quiz.questions[currentIdx];
+            document.getElementById('q-idx-disp').innerText = `${currentIdx + 1} / ${quiz.questions.length}`;
+            document.getElementById('q-text').innerText = q.text;
+            document.getElementById('q-text').dir = config.lang === 'English' ? 'ltr' : 'rtl'; // Auto-dir
+
+            document.getElementById('progress-bar').style.width = ((currentIdx) / quiz.questions.length * 100) + '%';
+            document.getElementById('feedback-area').style.display = 'none';
+
+            // Navigation Buttons
+            const finishBtn = document.getElementById('finish-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const prevBtn = document.getElementById('prev-btn') || createPrevBtn(); // Ensure prev btn exists
+
+            nextBtn.style.display = (currentIdx === quiz.questions.length - 1) ? 'none' : 'inline-block';
+            finishBtn.style.display = (currentIdx === quiz.questions.length - 1) ? 'inline-block' : 'none';
+
+            // Backtrack logic
+            prevBtn.style.display = (currentIdx > 0 && config.allowBacktrack) ? 'inline-block' : 'none';
+            prevBtn.disabled = false;
+
+            // Restore state if answered
+            const isAnswered = userAnswers[currentIdx] !== null;
+            nextBtn.disabled = !isAnswered;
+            if (currentIdx === quiz.questions.length - 1) finishBtn.disabled = !isAnswered;
+
+            // Timer Logic
+            if (config.questionTimer) clearInterval(config.questionTimer);
+            if (config.timePerQ > 0 && !isAnswered) {
+                qTimerVal = config.timePerQ;
+                document.getElementById('q-timer-header').style.display = 'inline';
+                updateQTimer();
+                config.questionTimer = setInterval(() => {
+                    qTimerVal--;
+                    updateQTimer();
+                    if (qTimerVal <= 0) { clearInterval(config.questionTimer); lockQ(); }
+                }, 1000);
+            } else {
+                document.getElementById('q-timer-header').style.display = 'none';
+            }
+
+            // Options
+            let html = '';
+            q.options.forEach((opt, idx) => {
+                const isSel = userAnswers[currentIdx] === idx;
+                const selClass = isSel ? (config.feedback ? (idx === q.correct ? 'right' : 'wrong') : 'sel') : '';
+                // If feedback enabled and answered, show right answer
+                const rightClass = (isAnswered && config.feedback && idx === q.correct) ? 'right' : '';
+
+                html += `<div class="opt-btn ${selClass} ${rightClass}" onclick="checkAnswer(${idx}, this)">${opt}</div>`;
+            });
+            document.getElementById('options-container').innerHTML = html;
+
+            // Show feedback if already answered and feedback enabled
+            if (isAnswered && config.feedback) {
+                document.getElementById('feedback-text').innerText = q.explanation;
+                document.getElementById('feedback-area').style.display = 'block';
+            }
+        }
+
+        // Helper to inject Previous Button if missing
+        function createPrevBtn() {
+            if (document.getElementById('prev-btn')) return document.getElementById('prev-btn');
+            const btn = document.createElement('button');
+            btn.id = 'prev-btn';
+            btn.className = 'btn btn-outline';
+            btn.innerHTML = '<i class="fas fa-arrow-right"></i> السابق';
+            btn.style.marginRight = '10px';
+            btn.style.padding = '1rem 2rem';
+            btn.onclick = prevQ;
+            document.getElementById('next-btn').parentNode.prepend(btn);
+            return btn;
+        }
+
+        function prevQ() {
+            if (currentIdx > 0) { currentIdx--; renderQ(); }
+        }
+
+        function updateQTimer() {
+            const el = document.getElementById('q-timer-val');
+            el.innerText = qTimerVal + 's';
+            el.style.color = qTimerVal < 10 ? '#ef4444' : '#facc15';
+        }
+
+        function lockQ() {
+            document.querySelectorAll('.opt-btn').forEach(o => { o.classList.add('wrong'); o.onclick = null; });
+            userAnswers[currentIdx] = -1; // Timeout
+            document.getElementById('feedback-text').innerText = "انتهى الوقت!";
+            document.getElementById('feedback-area').style.display = 'block';
+            enableBtns();
+        }
+
+        function checkAnswer(idx, el) {
+            // Prevent changing answer if already answered (unless we want to allow changing? - Standard exams usually allow changing before submit, but here we have instant feedback mode. If feedback is ON, lock it. If OFF, allow change.)
+            if (userAnswers[currentIdx] !== null && config.feedback) return;
+
+            if (config.questionTimer) clearInterval(config.questionTimer);
+
+            const q = quiz.questions[currentIdx];
+            userAnswers[currentIdx] = idx; // Store logic
+
+            // Visual Update
+            renderQ(); // Re-render to apply classes
+        }
+
+        function enableBtns() {
+            document.getElementById('next-btn').disabled = false;
+            document.getElementById('finish-btn').disabled = false;
+        }
+        function nextQ() { currentIdx++; renderQ(); }
+
+        function finishQuiz() {
+            clearInterval(timerInterval);
+            if (config.questionTimer) clearInterval(config.questionTimer);
+            document.getElementById('runner-view').style.display = 'none';
+            document.getElementById('results-view').style.display = 'block';
+
+            // Calc Score
+            let rawScore = 0;
+            quiz.questions.forEach((q, i) => {
+                if (userAnswers[i] === q.correct) rawScore++;
+                else if (config.negativeMarking && userAnswers[i] !== null && userAnswers[i] !== -1) rawScore -= 0.5; // -0.5 for wrong
+            });
+            if (rawScore < 0) rawScore = 0;
+
+            const finalPct = Math.round((rawScore / quiz.questions.length) * 100);
+
+            // Pass/Fail
+            const isPass = finalPct >= config.passScore;
+            const color = isPass ? '#34d399' : '#f87171';
+
+            document.getElementById('final-score').innerText = finalPct + '%';
+            document.getElementById('final-score').style.color = color;
+            document.getElementById('correct-count').innerText = quiz.questions.filter((q, i) => userAnswers[i] === q.correct).length;
+            document.getElementById('wrong-count').innerText = quiz.questions.length - parseInt(document.getElementById('correct-count').innerText);
+
+            document.querySelector('.result-circle').style.background = `conic-gradient(${color} ${finalPct}%, #333 ${finalPct}%)`;
+        }
+
+        function restartQuiz() {
+            document.getElementById('results-view').style.display = 'none';
+            startRunner();
+        }
+
+        function reviewQuiz() {
+            document.getElementById('results-view').style.display = 'none';
+            document.getElementById('review-view').style.display = 'block';
+
+            let html = '';
+            quiz.questions.forEach((q, i) => {
+                const userChoice = userAnswers[i];
+                const isCorrect = userChoice === q.correct;
+                const statusColor = isCorrect ? '#dcfce7' : '#fee2e2';
+                const statusIcon = isCorrect ? '<i class="fas fa-check text-green-600"></i>' : '<i class="fas fa-times text-red-600"></i>';
+
+                html += `<div style="background:${statusColor}; border-radius:12px; padding:1.5rem; margin-bottom:1rem; border:1px solid ${isCorrect ? '#22c55e' : '#ef4444'}">
+                    <h3 style="margin:0 0 1rem 0; color:#111;">${i + 1}. ${q.text}</h3>
+                    <div style="background:rgba(255,255,255,0.7); padding:1rem; border-radius:8px;">
+                        <p style="margin:0; color:#555;">إجابتك: <b>${q.options[userChoice] || 'لم يتم الإجابة'}</b> ${statusIcon}</p>
+                        ${!isCorrect ? `<p style="margin:0.5rem 0 0 0; color:#166534;">الإجابة الصحيحة: <b>${q.options[q.correct]}</b></p>` : ''}
+                        <p style="margin-top:0.5rem; font-size:0.9rem; color:#666;">📝 ${q.explanation}</p>
+                    </div>
+                </div>`;
+            });
+            document.getElementById('review-container').innerHTML = html;
+        }
+
+        function generateCertificate() {
+            const win = window.open('', '', 'width=1000,height=800');
+            const date = new Date().toLocaleDateString('ar-SA');
+            let html = `<html><head><title>Certificate</title>
+                <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet">
+                <style>
+                    body { margin:0; background:#eee; display:flex; justify-content:center; align-items:center; height:100vh; font-family: 'Amiri', serif; }
+                    .cert-frame { width: 800px; background:#fff; border: 15px double #c5a059; padding: 4rem; text-align:center; direction: rtl; position:relative; box-shadow: 0 0 30px rgba(0,0,0,0.1); }
+                    h1 { font-family: 'Reem Kufi'; color: #1a3c6e; font-size: 3.5rem; margin: 1rem 0; }
+                    .student-name { font-family: 'Reem Kufi'; color: #c5a059; font-size: 3rem; margin: 1.5rem 0; border-bottom: 2px solid #ddd; display:inline-block; padding:0 3rem; }
+                    .seal { width: 140px; height: 140px; background: radial-gradient(#FFD700, #DAA520); border-radius:50%; margin:2rem auto; display:flex; align-items:center; justify-content:center; color:#fff; border:5px solid #fff; box-shadow:0 0 15px rgba(0,0,0,0.3); font-weight:bold; font-size:1.2rem; }
+                    .footer-row { display: flex; justify-content: space-between; margin-top: 4rem; padding: 0 2rem; }
+                </style></head><body>
+                    <div class="cert-frame">
+                        <h1>شهادة شكر وتقدير</h1>
+                        <p style="font-size:1.6rem; color:#555;">يسر إدارة المنصة أن تمنح هذه الشهادة إلى</p>
+                        <div class="student-name">${config.name}</div>
+                        <p style="font-size:1.6rem; color:#555;">لاجتيازه الاختبار التقني بعنوان</p>
+                        <h2 style="color:#1a3c6e; margin:0;">${config.topic}</h2>
+                        <p style="font-size:1.2rem; color:#777;">بنسبة نجاح <b>${Math.round((score / quiz.questions.length) * 100)}%</b></p>
+                        <div class="footer-row">
+                            <div style="text-align:center"><p>التاريخ</p><b>${date}</b></div>
+                            <div class="seal">معتمد<br>Authorized</div>
+                            <div style="text-align:center"><p>المدير العام</p><b>Cyber Platform</b></div>
+                        </div>
+                    </div>
+                </body></html>`;
+            win.document.write(html);
+            setTimeout(() => win.print(), 1000);
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم | تقييم المخاطر</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <header></header>
+
+    <!-- Standardized Main Container -->
+    <main class="container">
+        <div class="fade-in" style="margin-top: 3rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h1>لوحة التحكم والتحليلات</h1>
+                <button class="btn btn-outline" onclick="Analyzer.clearHistory(); window.location.reload();">
+                    <i class="fas fa-trash"></i> مسح السجل
+                </button>
+            </div>
+
+            <!-- Stats Cards -->
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                <div class="bg-glass" style="padding: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <p style="color: var(--text-muted); font-size: 0.9rem;">عمليات التحليل الكلية</p>
+                            <h2 id="total-scans" style="font-size: 2.5rem; margin-bottom: 0;">0</h2>
+                        </div>
+                        <div style="background: rgba(0, 243, 255, 0.1); padding: 1rem; border-radius: 12px;">
+                            <i class="fas fa-search" style="font-size: 1.5rem; color: var(--primary);"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-glass" style="padding: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <p style="color: var(--text-muted); font-size: 0.9rem;">تهديدات عالية الخطورة</p>
+                            <h2 id="high-risk-count" style="font-size: 2.5rem; margin-bottom: 0; color: var(--accent);">
+                                0</h2>
+                        </div>
+                        <div style="background: rgba(255, 0, 85, 0.1); padding: 1rem; border-radius: 12px;">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 1.5rem; color: var(--accent);"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-glass" style="padding: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <p style="color: var(--text-muted); font-size: 0.9rem;">الروابط المشبوهة</p>
+                            <h2 id="phishing-count" style="font-size: 2.5rem; margin-bottom: 0;">0</h2>
+                        </div>
+                        <div style="background: rgba(255, 204, 0, 0.1); padding: 1rem; border-radius: 12px;">
+                            <i class="fas fa-link" style="font-size: 1.5rem; color: var(--warning);"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Grid -->
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+                <!-- Risk Distribution Chart -->
+                <div class="bg-glass" style="padding: 2rem; min-height: 400px; display: flex; flex-direction: column;">
+                    <h3 style="margin-bottom: 1.5rem;">توزيع المخاطر</h3>
+                    <div style="flex: 1; position: relative;">
+                        <canvas id="riskChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Activity list -->
+                <div class="bg-glass" style="padding: 2rem; min-height: 400px; display: flex; flex-direction: column;">
+                    <h3 style="margin-bottom: 1.5rem;">سجل العمليات الأخير</h3>
+                    <div id="history-list" style="flex: 1; overflow-y: auto; padding-left: 0.5rem;">
+                        <!-- Items injected via JS -->
+                        <div style="text-align: center; color: var(--text-muted); margin-top: 4rem;">
+                            <i class="fas fa-folder-open"
+                                style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                            <p>لا يوجد سجلات سابقة</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer></footer>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/analysis.js"></script>
+    <script src="../js/main.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const history = Analyzer.getHistory();
+
+            // Update Stats
+            document.getElementById('total-scans').innerText = history.length;
+            document.getElementById('high-risk-count').innerText = history.filter(x => x.riskLevel === 'High').length;
+            document.getElementById('phishing-count').innerText = history.filter(x => x.type === 'url').length;
+
+            // Render List
+            const listContainer = document.getElementById('history-list');
+            if (history.length > 0) {
+                listContainer.innerHTML = '';
+                history.forEach(item => {
+                    const el = document.createElement('div');
+                    el.className = 'history-item'; // We can add hover effect in CSS if needed
+                    el.style.cssText = `
+                        padding: 1rem;
+                        border-bottom: 1px solid var(--border-light);
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        transition: background 0.2s;
+                    `;
+                    el.onmouseover = () => el.style.background = 'rgba(255,255,255,0.03)';
+                    el.onmouseout = () => el.style.background = 'transparent';
+
+                    const time = new Date(item.timestamp).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+                    el.innerHTML = `
+                        <div style="display: flex; gap: 1rem; align-items: center;">
+                            <div style="width: 40px; height: 40px; background: rgba(255,255,255,0.05); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas ${item.type === 'url' ? 'fa-link' : (item.type === 'text' ? 'fa-align-left' : 'fa-image')}"></i>
+                            </div>
+                            <div>
+                                <div style="font-weight: 600; font-size: 0.95rem;">${item.inputPreview}</div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted);">${time}</div>
+                            </div>
+                        </div>
+                        <span class="badge" style="background: ${item.riskLevel === 'High' ? 'rgba(255,0,85,0.1)' : (item.riskLevel === 'Medium' ? 'rgba(255,204,0,0.1)' : 'rgba(0,255,136,0.1)')}; color: ${item.riskLevel === 'High' ? 'var(--accent)' : (item.riskLevel === 'Medium' ? 'var(--warning)' : 'var(--success)')}">
+                            ${item.riskLevel}
+                        </span>
+                    `;
+                    listContainer.appendChild(el);
+                });
+            }
+
+            // Render Chart
+            const ctx = document.getElementById('riskChart').getContext('2d');
+            const low = history.filter(x => x.riskLevel === 'Low').length;
+            const med = history.filter(x => x.riskLevel === 'Medium').length;
+            const high = history.filter(x => x.riskLevel === 'High').length;
+
+            if (history.length === 0) {
+                // Empty placeholder chart
+            }
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['آمن (Low)', 'مشكوك (Medium)', 'خطر (High)'],
+                    datasets: [{
+                        data: [low, med, high],
+                        backgroundColor: ['#00ff88', '#ffcc00', '#ff0055'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: 'white', font: { family: 'Cairo', size: 12 }, padding: 20 }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

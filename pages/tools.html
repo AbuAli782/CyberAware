@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>أدوات الأمن السيبراني | Cyber Tools</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .tool-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tool-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(0, 243, 255, 0.15);
+        }
+
+        .tool-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 1rem;
+            z-index: 2;
+        }
+
+        .tool-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(0, 243, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+        .generated-box {
+            background: #000;
+            color: var(--success);
+            font-family: monospace;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            word-break: break-all;
+            position: relative;
+            border: 1px dashed var(--border-light);
+            min-height: 50px;
+        }
+
+        .copy-btn {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .copy-btn:hover { background: var(--primary); color: #000; }
+
+        .range-slider {
+            width: 100%;
+            margin: 1rem 0;
+            accent-color: var(--primary);
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+        }
+        
+        input[type="text"], input[type="number"], textarea, select, input[type="color"] {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            color: #fff;
+            font-family: 'Cairo', sans-serif;
+            margin-bottom: 5px;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+        
+        .perm-chk {
+            accent-color: var(--primary);
+            transform: scale(1.2);
+            margin-right: 5px;
+        }
+        
+        /* Specific Styles for Subnet Calc */
+        .subnet-detail {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .subnet-detail:last-child { border-bottom: none; }
+        .subnet-val { font-family: monospace; color: #fff; }
+        .subnet-label { color: #aaa; font-size: 0.9rem; }
+
+    </style>
+</head>
+
+<body>
+    <header></header>
+    <main class="container">
+        <div class="fade-in" style="margin-top: 3rem;">
+
+            <div style="text-align: center; margin-bottom: 3rem;">
+                <h1 class="glow-text">الترسانة الرقمية الشاملة</h1>
+                <p>مجموعة متكاملة من الأدوات السيبرانية والتحليلية للمحترفين.</p>
+            </div>
+
+            <div class="tools-grid">
+
+                <!-- 1. Password Gen -->
+                <div class="tool-card">
+                    <div class="tool-header">
+                        <div class="tool-icon"><i class="fas fa-key"></i></div>
+                        <div>
+                            <h3>مولد كلمات المرور</h3>
+                            <p style="font-size: 0.85rem; margin: 0;">أنشئ كلمات مرور قوية ومعقدة.</p>
+                        </div>
+                    </div>
+                    <div>
+                        <label>الطول: <span id="len-val">16</span></label>
+                        <input type="range" class="range-slider" min="8" max="64" value="16" id="pass-len" oninput="updatePass()">
+                        <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+                            <label><input type="checkbox" id="chk-upper" checked onchange="updatePass()"> AB</label>
+                            <label><input type="checkbox" id="chk-num" checked onchange="updatePass()"> 123</label>
+                            <label><input type="checkbox" id="chk-sym" checked onchange="updatePass()"> @#$</label>
+                        </div>
+                        <button class="btn btn-primary" style="width: 100%;" onclick="updatePass()">توليد جديد <i class="fas fa-sync"></i></button>
+                        <div class="generated-box">
+                            <span id="pass-out">---</span>
+                            <button class="copy-btn" onclick="copyToClipboard('pass-out')"><i class="fas fa-copy"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Advanced Subnet Calculator -->
+                <div class="tool-card" style="grid-row: span 2; background: linear-gradient(135deg, rgba(30,30,40,1) 0%, rgba(10,10,20,1) 100%); border-color: var(--primary);">
+                    <div class="tool-header">
+                        <div class="tool-icon"><i class="fas fa-network-wired"></i></div>
+                        <div>
+                            <h3>حاسبة الشبكات المتقدمة</h3>
+                            <p style="font-size: 0.85rem; margin: 0;">تحليل دقيق لبروتوكول IPv4.</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-bottom: 1rem;">
+                        <input type="text" id="ip-in" placeholder="192.168.1.10" style="flex:2;" oninput="calcSubnetFull()">
+                        <input type="number" id="cidr-in" placeholder="24" style="flex:1;" min="0" max="32" value="24" oninput="calcSubnetFull()">
+                    </div>
+                    
+                    <div style="background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px;">
+                        <div class="subnet-detail">
+                            <span class="subnet-label">IP Address</span>
+                            <span id="sub-ip" class="subnet-val" style="color:var(--primary);">...</span>
+                        </div>
+                        <div class="subnet-detail">
+                            <span class="subnet-label">Network Address</span>
+                            <span id="sub-net" class="subnet-val" style="color:var(--success);">...</span>
+                        </div>
+                         <div class="subnet-detail">
+                            <span class="subnet-label">Subnet Mask</span>
+                            <span id="sub-mask" class="subnet-val">...</span>
+                        </div>
+                        <div class="subnet-detail">
+                            <span class="subnet-label">Usable Range</span>
+                            <span id="sub-range" class="subnet-val" style="font-size:0.85rem;">...</span>
+                        </div>
+                        <div class="subnet-detail">
+                            <span class="subnet-label">Broadcast</span>
+                            <span id="sub-broad" class="subnet-val" style="color:var(--mag-red);">...</span>
+                        </div>
+                        <div class="subnet-detail">
+                            <span class="subnet-label">Total Hosts</span>
+                            <span id="sub-hosts" class="subnet-val">...</span>
+                        </div>
+                        <div class="subnet-detail">
+                            <span class="subnet-label">Usable Hosts</span>
+                            <span id="sub-usable" class="subnet-val">...</span>
+                        </div>
+                        <div class="subnet-detail">
+                            <span class="subnet-label">Wildcard Mask</span>
+                            <span id="sub-wild" class="subnet-val">...</span>
+                        </div>
+                        <div class="subnet-detail">
+                            <span class="subnet-label">Binary Mask</span>
+                            <span id="sub-bin" class="subnet-val" style="font-size:0.75rem;">...</span>
+                        </div>
+                        <div class="subnet-detail">
+                            <span class="subnet-label">IP Class</span>
+                            <span id="sub-class" class="subnet-val">...</span>
+                        </div>
+                         <div class="subnet-detail">
+                            <span class="subnet-label">Type</span>
+                            <span id="sub-type" class="subnet-val">...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Unix Timestamp -->
+                <div class="tool-card">
+                    <div class="tool-header">
+                        <div class="tool-icon"><i class="fas fa-clock"></i></div>
+                        <div>
+                            <h3>محول Unix Timestamp</h3>
+                            <p style="font-size: 0.85rem; margin: 0;">التحويل من/إلى توقيت Unix Epoch.</p>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label style="font-size: 0.9rem;">Unix Timestamp:</label>
+                        <input type="number" id="unix-in" placeholder="167..." oninput="convUnix('to-date')">
+                    </div>
+                    <div class="input-group">
+                        <label style="font-size: 0.9rem;">Human Date:</label>
+                        <input type="text" id="date-in" placeholder="YYYY-MM-DD HH:mm:ss" readonly style="background: rgba(0,0,0,0.3);">
+                    </div>
+                     <button class="btn btn-outline" style="width: 100%; font-size: 0.9rem;" onclick="setNowUnix()">استخدم الوقت الحالي</button>
+                </div>
+
+                <!-- 4. Hash Calc -->
+                <div class="tool-card">
+                    <div class="tool-header">
+                        <div class="tool-icon"><i class="fas fa-fingerprint"></i></div>
+                        <div>
+                            <h3>حاسبة التشفير (Hashing)</h3>
+                            <p style="font-size: 0.85rem; margin: 0;">SHA-256 for Integrity Check.</p>
+                        </div>
+                    </div>
+                    <textarea id="hash-input" rows="2" placeholder="Input text..." oninput="calcHash()"></textarea>
+                    <div style="margin-top: 1rem;">
+                        <label style="font-size: 0.8rem; color:#aaa;">SHA-256 Output:</label>
+                        <div class="generated-box" style="font-size: 0.8rem;">
+                            <span id="hash-out">...</span>
+                            <button class="copy-btn" onclick="copyToClipboard('hash-out')"><i class="fas fa-copy"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Base64 -->
+                <div class="tool-card">
+                    <div class="tool-header">
+                        <div class="tool-icon"><i class="fas fa-exchange-alt"></i></div>
+                        <div>
+                            <h3>محول Base64</h3>
+                            <p style="font-size: 0.85rem; margin: 0;">تشفير وفك تشفير النصوص.</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <button class="btn btn-outline active-mode" id="btn-enc" onclick="setMode('enc')" style="padding: 0.3rem 1rem; font-size: 0.9rem;">Encode</button>
+                        <button class="btn btn-outline" id="btn-dec" onclick="setMode('dec')" style="padding: 0.3rem 1rem; font-size: 0.9rem;">Decode</button>
+                    </div>
+                    <textarea id="b64-input" rows="2" placeholder="Input..." oninput="processBase64()"></textarea>
+                    <div class="generated-box" style="margin-top: 1rem;">
+                        <span id="b64-out">...</span>
+                        <button class="copy-btn" onclick="copyToClipboard('b64-out')"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+
+                <!-- 6. URL Encoder -->
+                <div class="tool-card">
+                    <div class="tool-header">
+                        <div class="tool-icon"><i class="fas fa-link"></i></div>
+                        <div>
+                            <h3>URL Encoder</h3>
+                            <p style="font-size: 0.85rem; margin: 0;">ترميز الروابط (Percentage Encoding).</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                         <button class="btn btn-outline" onclick="urlProc('enc')">Encode</button>
+                         <button class="btn btn-outline" onclick="urlProc('dec')">Decode</button>
+                    </div>
+                    <textarea id="url-input" rows="2" placeholder="https://..." oninput="urlProc('enc')"></textarea>
+                    <div class="generated-box" style="margin-top: 1rem;">
+                        <span id="url-out">...</span>
+                        <button class="copy-btn" onclick="copyToClipboard('url-out')"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+
+                <!-- 7. JWT Decoder -->
+                <div class="tool-card">
+                    <div class="tool-header">
+                        <div class="tool-icon"><i class="fas fa-code"></i></div>
+                        <div>
+                            <h3>JWT Decoder</h3>
+                            <p style="font-size: 0.85rem; margin: 0;">قراءة محتوى توكن JSON Web Token.</p>
+                        </div>
+                    </div>
+                    <textarea id="jwt-in" rows="3" placeholder="Paste JWT here (ey...)" oninput="decodeJWT()"></textarea>
+                    <div class="generated-box" style="white-space: pre-wrap; font-size: 0.8rem; max-height: 200px; overflow-y:auto;">
+                        <span id="jwt-out">Header/Payload...</span>
+                    </div>
+                </div>
+
+                <!-- 8. Chmod Calculator -->
+                <div class="tool-card">
+                    <div class="tool-header">
+                        <div class="tool-icon"><i class="fas fa-user-lock"></i></div>
+                        <div>
+                            <h3>chmod Calculator</h3>
+                            <p style="font-size: 0.85rem; margin: 0;">حساب تصاريح ملفات Linux.</p>
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:5px; text-align:center;">
+                        <div>
+                            <h5 style="margin:5px 0;">Owner</h5>
+                            <label><input type="checkbox" class="perm-chk" value="400" onchange="calcChmod()"> R</label>
+                            <label><input type="checkbox" class="perm-chk" value="200" onchange="calcChmod()"> W</label>
+                            <label><input type="checkbox" class="perm-chk" value="100" onchange="calcChmod()"> X</label>
+                        </div>
+                        <div>
+                            <h5 style="margin:5px 0;">Group</h5>
+                            <label><input type="checkbox" class="perm-chk" value="40" onchange="calcChmod()"> R</label>
+                            <label><input type="checkbox" class="perm-chk" value="20" onchange="calcChmod()"> W</label>
+                            <label><input type="checkbox" class="perm-chk" value="10" onchange="calcChmod()"> X</label>
+                        </div>
+                        <div>
+                            <h5 style="margin:5px 0;">Public</h5>
+                            <label><input type="checkbox" class="perm-chk" value="4" onchange="calcChmod()"> R</label>
+                            <label><input type="checkbox" class="perm-chk" value="2" onchange="calcChmod()"> W</label>
+                            <label><input type="checkbox" class="perm-chk" value="1" onchange="calcChmod()"> X</label>
+                        </div>
+                    </div>
+                    <div class="generated-box" style="text-align: center; font-size: 1.5rem; letter-spacing: 2px;">
+                        <span id="chmod-val">000</span>
+                        <br>
+                        <span id="chmod-str" style="font-size: 1rem; color:#aaa;">---------</span>
+                    </div>
+                </div>
+
+                <!-- 9. Base Converter -->
+                <div class="tool-card">
+                    <div class="tool-header">
+                        <div class="tool-icon"><i class="fas fa-calculator"></i></div>
+                        <div>
+                            <h3>محول الأنظمة (Radix)</h3>
+                            <p style="font-size: 0.85rem; margin: 0;">Dec, Bin, Hex Conversion.</p>
+                        </div>
+                    </div>
+                    <label style="font-size:0.8rem">Decimal:</label>
+                    <input type="number" id="base-dec" placeholder="10" oninput="convBase('dec')">
+                    <label style="font-size:0.8rem">Binary:</label>
+                    <input type="text" id="base-bin" placeholder="1010" oninput="convBase('bin')">
+                    <label style="font-size:0.8rem">Hexadecimal:</label>
+                    <input type="text" id="base-hex" placeholder="A" oninput="convBase('hex')">
+                </div>
+
+                <!-- 10. UUID Generator -->
+                <div class="tool-card">
+                    <div class="tool-header">
+                        <div class="tool-icon"><i class="fas fa-id-card"></i></div>
+                        <div>
+                            <h3>Generate UUID</h3>
+                            <p style="font-size: 0.85rem; margin: 0;">توليد معرف عالمي فريد v4.</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" style="width:100%; margin-bottom:1rem;" onclick="genUUID()">Generate New</button>
+                    <div class="generated-box" style="text-align:center;">
+                        <span id="uuid-out">...</span>
+                        <button class="copy-btn" onclick="copyToClipboard('uuid-out')"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+
+                <!-- 11. ROT13 Cipher -->
+                <div class="tool-card">
+                    <div class="tool-header">
+                        <div class="tool-icon"><i class="fas fa-sync-alt"></i></div>
+                        <div>
+                            <h3>ROT13 / Caesar</h3>
+                            <p style="font-size: 0.85rem; margin: 0;">تشفير كلاسيكي بإزاحة 13.</p>
+                        </div>
+                    </div>
+                    <textarea id="rot-in" rows="2" placeholder="Text..." oninput="doRot13()"></textarea>
+                    <div class="generated-box">
+                        <span id="rot-out">...</span>
+                        <button class="copy-btn" onclick="copyToClipboard('rot-out')"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+
+                <!-- 12. Text Case -->
+                <div class="tool-card">
+                    <div class="tool-header">
+                        <div class="tool-icon"><i class="fas fa-font"></i></div>
+                        <div>
+                            <h3>Text Case Tool</h3>
+                            <p style="font-size: 0.85rem; margin: 0;">تحويل UPPER, lower, Title Case.</p>
+                        </div>
+                    </div>
+                    <textarea id="case-in" rows="2" placeholder="Text..." oninput="convCase('upper')"></textarea>
+                    <div style="display: flex; gap: 5px; margin-top: 5px;">
+                        <button class="btn btn-outline" style="flex:1" onclick="convCase('upper')">UPPER</button>
+                        <button class="btn btn-outline" style="flex:1" onclick="convCase('lower')">lower</button>
+                        <button class="btn btn-outline" style="flex:1" onclick="convCase('title')">Title</button>
+                    </div>
+                    <div class="generated-box" style="margin-top:10px;">
+                        <span id="case-out">...</span>
+                        <button class="copy-btn" onclick="copyToClipboard('case-out')"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+
+                <!-- 13. Advanced IP & Leak Detect -->
+                <div class="tool-card">
+                    <div class="tool-header">
+                        <div class="tool-icon"><i class="fas fa-globe"></i></div>
+                        <div>
+                            <h3>IP & WebRTC Leak</h3>
+                            <p style="font-size: 0.85rem; margin: 0;">كشف الـ IP عبر API وبصمة المتصفح (WebRTC).</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline" style="width: 100%; margin-bottom: 1rem;" onclick="fetchIP()">Detect Public IP</button>
+                    <div class="generated-box" style="text-align: left; direction: ltr; min-height: 80px;">
+                        <span id="my-ip" style="font-size: 0.9rem;">Click Detect...</span>
+                    </div>
+                </div>
+
+                <!-- 14. Common Ports -->
+                <div class="tool-card">
+                    <div class="tool-header">
+                        <div class="tool-icon"><i class="fas fa-server"></i></div>
+                        <div>
+                            <h3>Ports Reference</h3>
+                            <p style="font-size: 0.85rem; margin: 0;">قائمة المنافذ الشائعة.</p>
+                        </div>
+                    </div>
+                    <select id="port-select" onchange="showPortInfo()">
+                        <option value="">Select Port...</option>
+                        <option value="21">21 - FTP</option>
+                        <option value="22">22 - SSH</option>
+                        <option value="23">23 - Telnet</option>
+                        <option value="25">25 - SMTP</option>
+                        <option value="53">53 - DNS</option>
+                        <option value="80">80 - HTTP</option>
+                        <option value="443">443 - HTTPS</option>
+                        <option value="445">445 - SMB</option>
+                        <option value="3306">3306 - MySQL</option>
+                        <option value="3389">3389 - RDP</option>
+                        <option value="5432">5432 - Postgre</option>
+                    </select>
+                    <div class="generated-box" style="margin-top: 1rem; color: #aaa;">
+                        <span id="port-desc">Info here...</span>
+                    </div>
+                </div>
+
+                <!-- 15. Data Converter -->
+                <div class="tool-card">
+                    <div class="tool-header">
+                        <div class="tool-icon"><i class="fas fa-database"></i></div>
+                        <div>
+                            <h3>Byte Converter</h3>
+                            <p style="font-size: 0.85rem; margin: 0;">تحويل أحجام البيانات.</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                        <input type="number" id="data-val" placeholder="Value" oninput="convData()" style="flex:1">
+                        <select id="data-unit" style="width: 80px;" onchange="convData()">
+                            <option value="GB">GB</option>
+                            <option value="MB">MB</option>
+                            <option value="KB">KB</option>
+                            <option value="Bytes">B</option>
+                        </select>
+                    </div>
+                    <div class="generated-box" style="white-space: pre-line;">
+                        <span id="data-out">...</span>
+                    </div>
+                </div>
+
+                <!-- 16. SQLi Payloads -->
+                <div class="tool-card">
+                    <div class="tool-header">
+                        <div class="tool-icon" style="color:#ff3366; background:rgba(255,51,102,0.1);"><i class="fas fa-bug"></i></div>
+                        <div>
+                            <h3>SQLi Payloads</h3>
+                            <p style="font-size: 0.85rem; margin: 0;">نصوص لاختبار حقن SQL.</p>
+                        </div>
+                    </div>
+                    <select id="sqli-sel" onchange="showPayload('sqli')">
+                        <option value="' OR '1'='1">Auth Bypass</option>
+                        <option value="' UNION SELECT 1,2,3--">Union Select</option>
+                        <option value="admin' --">Admin Login</option>
+                        <option value="' AND SLEEP(5)--">Time Based</option>
+                    </select>
+                    <div class="generated-box" style="margin-top:10px;">
+                        <span id="sqli-out">...</span>
+                        <button class="copy-btn" onclick="copyToClipboard('sqli-out')"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+
+                <!-- 17. XSS Payloads -->
+                <div class="tool-card">
+                    <div class="tool-header">
+                        <div class="tool-icon" style="color:#ff3366; background:rgba(255,51,102,0.1);"><i class="fas fa-bug"></i></div>
+                        <div>
+                            <h3>XSS Payloads</h3>
+                            <p style="font-size: 0.85rem; margin: 0;">نصوص لاختبار XSS.</p>
+                        </div>
+                    </div>
+                    <select id="xss-sel" onchange="showPayload('xss')">
+                        <option value="<script>alert(1)</script>">Basic Script</option>
+                        <option value="<img src=x onerror=alert(1)>">Image OnError</option>
+                        <option value="javascript:alert(1)">JS Pseudo</option>
+                        <option value="<svg/onload=alert(1)>">SVG OnLoad</option>
+                    </select>
+                    <div class="generated-box" style="margin-top:10px;">
+                        <span id="xss-out">...</span>
+                        <button class="copy-btn" onclick="copyToClipboard('xss-out')"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                
+                <!-- 18. Digital Fingerprint & Device Intelligence (Massive Upgrade) -->
+                <div class="tool-card" style="grid-column: 1 / -1;">
+                    <div class="tool-header">
+                        <div class="tool-icon"><i class="fas fa-fingerprint"></i></div>
+                        <div>
+                            <h3>Digital Fingerprint & Device Intelligence</h3>
+                            <p style="font-size: 0.85rem; margin: 0;">تحليل شامل لبصمة جهازك، المكان، والعتاد (Hardware).</p>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+                        <!-- Browser Core -->
+                        <div style="background: rgba(0,0,0,0.3); padding:1rem; border-radius:12px;">
+                            <h4 style="color:var(--primary); margin-bottom:10px;"><i class="fas fa-globe"></i> Browser Core</h4>
+                            <div class="info-row"><span>Agent:</span> <span id="info-ua" style="font-size:0.75rem; color:#aaa;">...</span></div>
+                            <div class="info-row"><span>Browser:</span> <span id="info-browser">...</span></div>
+                            <div class="info-row"><span>Engine:</span> <span id="info-engine">...</span></div>
+                            <div class="info-row"><span>OS:</span> <span id="info-os">...</span></div>
+                            <div class="info-row"><span>Language:</span> <span id="info-lang">...</span></div>
+                            <div class="info-row"><span>Cookies:</span> <span id="info-cookies">...</span></div>
+                        </div>
+
+                        <!-- Hardware & Screen -->
+                        <div style="background: rgba(0,0,0,0.3); padding:1rem; border-radius:12px;">
+                            <h4 style="color:var(--success); margin-bottom:10px;"><i class="fas fa-microchip"></i> Hardware</h4>
+                            <div class="info-row"><span>CPU Cores:</span> <span id="info-cpu">...</span></div>
+                            <div class="info-row"><span>RAM (Est):</span> <span id="info-ram">...</span></div>
+                            <div class="info-row"><span>Screen Res:</span> <span id="info-res">...</span></div>
+                            <div class="info-row"><span>Color Depth:</span> <span id="info-depth">...</span></div>
+                            <div class="info-row"><span>Pixel Ratio:</span> <span id="info-pixel">...</span></div>
+                            <div class="info-row"><span>GPU Vendor:</span> <span id="info-gpu">...</span></div>
+                        </div>
+
+                        <!-- Network & Latency -->
+                        <div style="background: rgba(0,0,0,0.3); padding:1rem; border-radius:12px;">
+                            <h4 style="color:var(--mag-red); margin-bottom:10px;"><i class="fas fa-wifi"></i> Network</h4>
+                            <div class="info-row"><span>IP Address:</span> <span id="info-ip-mini">Detecting...</span></div>
+                            <div class="info-row"><span>Conn Type:</span> <span id="info-net-type">...</span></div>
+                            <div class="info-row"><span>Downlink:</span> <span id="info-downlink">...</span></div>
+                            <div class="info-row"><span>RTT (Ping):</span> <span id="info-rtt">...</span></div>
+                            <div class="info-row"><span>Do Not Track:</span> <span id="info-dnt">...</span></div>
+                        </div>
+
+                        <!-- Location & Time -->
+                        <div style="background: rgba(0,0,0,0.3); padding:1rem; border-radius:12px;">
+                            <h4 style="color:#ffcc00; margin-bottom:10px;"><i class="fas fa-map-marker-alt"></i> Location & Time</h4>
+                            <div class="info-row"><span>Timezone:</span> <span id="info-tz">...</span></div>
+                            <div class="info-row"><span>Local Time:</span> <span id="info-time">...</span></div>
+                            <div class="info-row"><span>Latitude:</span> <span id="info-lat" class="blur-load">Ask Perm...</span></div>
+                            <div class="info-row"><span>Longitude:</span> <span id="info-lon" class="blur-load">Ask Perm...</span></div>
+                        </div>
+                        
+                        <!-- Battery Status -->
+                         <div style="background: rgba(0,0,0,0.3); padding:1rem; border-radius:12px;">
+                            <h4 style="color:#00ff99; margin-bottom:10px;"><i class="fas fa-battery-half"></i> Battery</h4>
+                            <div class="info-row"><span>Level:</span> <span id="info-bat-level">...</span></div>
+                            <div class="info-row"><span>Status:</span> <span id="info-bat-status">...</span></div>
+                            <div class="info-row"><span>Time Left:</span> <span id="info-bat-time">...</span></div>
+                        </div>
+                        
+                        <!-- Canvas Fingerprint -->
+                         <div style="background: rgba(0,0,0,0.3); padding:1rem; border-radius:12px;">
+                            <h4 style="color:#ff3366; margin-bottom:10px;"><i class="fas fa-fingerprint"></i> Passive Fingerprint</h4>
+                            <div class="info-row"><span>Canvas Hash:</span> <span id="info-canvas-hash" style="font-family:monospace; font-size:0.8rem;">Generating...</span></div>
+                            <p style="font-size:0.75rem; color:#888; margin-top:5px;">This hash is unique to your browser's graphics rendering engine.</p>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-outline" style="width:100%; margin-top:1.5rem;" onclick="getDeviceInfo()">Refresh Intelligence Report</button>
+                    
+                    <style>
+                        .info-row { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.05); padding: 5px 0; font-size: 0.9rem; }
+                        .info-row:last-child { border: none; }
+                        .info-row span:first-child { color: #aaa; }
+                        .info-row span:last-child { color: #fff; font-weight: 500; text-align: right; }
+                        .blur-load { filter: blur(4px); cursor: pointer; transition: 0.3s; }
+                        .blur-load:hover { filter: blur(0); }
+                    </style>
+                </div>
+
+                 <!-- 19. Color Converter -->
+                 <div class="tool-card">
+                    <div class="tool-header">
+                        <div class="tool-icon"><i class="fas fa-palette"></i></div>
+                        <div>
+                            <h3>Color Converter</h3>
+                            <p style="font-size: 0.85rem; margin: 0;">Hex to RGB.</p>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <input type="color" id="color-picker" oninput="updateColorFromPicker()" style="width:50px; height:40px;">
+                        <input type="text" id="color-hex" placeholder="#000000" oninput="updateColorFromHex()">
+                    </div>
+                    <div class="generated-box" style="margin-top:10px; text-align:center;">
+                        <span id="color-rgb">rgb(0, 0, 0)</span>
+                    </div>
+                </div>
+
+                 <!-- 20. Lorem Ipsum -->
+                 <div class="tool-card">
+                    <div class="tool-header">
+                        <div class="tool-icon"><i class="fas fa-paragraph"></i></div>
+                        <div>
+                            <h3>Lorem Ipsum</h3>
+                            <p style="font-size: 0.85rem; margin: 0;">توليد نصوص عشوائية.</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline" onclick="document.getElementById('lorem-out').innerText='Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.'">Generate</button>
+                     <div class="generated-box" style="margin-top:10px;">
+                        <span id="lorem-out">...</span>
+                        <button class="copy-btn" onclick="copyToClipboard('lorem-out')"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+    <footer></footer>
+
+    <script src="../js/main.js"></script>
+    <script>
+        /* === 1. Pass Gen === */
+        function updatePass() {
+            const len = document.getElementById('pass-len').value;
+            document.getElementById('len-val').innerText = len;
+            const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const lower = 'abcdefghijklmnopqrstuvwxyz';
+            const num = '0123456789';
+            const sym = '!@#$%^&*()_+~`|}{[]:;?><,./-=';
+            let chars = lower;
+            if (document.getElementById('chk-upper').checked) chars += upper;
+            if (document.getElementById('chk-num').checked) chars += num;
+            if (document.getElementById('chk-sym').checked) chars += sym;
+            let pass = '';
+            for (let i = 0; i < len; i++) pass += chars.charAt(Math.floor(Math.random() * chars.length));
+            document.getElementById('pass-out').innerText = pass;
+        }
+
+        /* === 2. Full Subnet Calc === */
+        function calcSubnetFull() {
+            const ipStr = document.getElementById('ip-in').value.trim();
+            const cidrStr = document.getElementById('cidr-in').value;
+            let cidr = parseInt(cidrStr);
+            if(isNaN(cidr)) cidr = 24;
+
+            if(!ipStr.match(/^(\d{1,3}\.){3}\d{1,3}$/) || cidr < 0 || cidr > 32) {
+                document.getElementById('sub-ip').innerText = "Invalid IP/CIDR";
+                return;
+            }
+
+            const ipParts = ipStr.split('.').map(Number);
+            const ipLong = (ipParts[0] << 24) | (ipParts[1] << 16) | (ipParts[2] << 8) | ipParts[3];
+            
+            const maskLong = (0xffffffff << (32 - cidr)) >>> 0; 
+            const maskParts = [(maskLong >>> 24) & 0xff, (maskLong >>> 16) & 0xff, (maskLong >>> 8) & 0xff, maskLong & 0xff];
+            const maskStr = maskParts.join('.');
+            
+            const netLong = (ipLong & maskLong) >>> 0;
+            const netParts = [(netLong >>> 24) & 0xff, (netLong >>> 16) & 0xff, (netLong >>> 8) & 0xff, netLong & 0xff];
+            
+            const wildLong = (~maskLong) >>> 0;
+            const wildParts = [(wildLong >>> 24) & 0xff, (wildLong >>> 16) & 0xff, (wildLong >>> 8) & 0xff, wildLong & 0xff];
+            
+            const broadLong = (netLong | wildLong) >>> 0;
+            const broadParts = [(broadLong >>> 24) & 0xff, (broadLong >>> 16) & 0xff, (broadLong >>> 8) & 0xff, broadLong & 0xff];
+            
+            let hosts = 0;
+            if(cidr < 32) hosts = Math.pow(2, 32 - cidr) - 2;
+            if(cidr === 32) hosts = 0; // Host route
+            if(cidr === 31) hosts = 0; // P2P standard usually 2 but often treated as 0 in basic calc
+
+            const firstIP = [...netParts];
+            if(cidr < 31) firstIP[3]++;
+            
+            const lastIP = [...broadParts];
+            if(cidr < 31) lastIP[3]--;
+
+            // Type Detect
+            let type = "Public";
+            if(ipParts[0] === 10) type = "Private (Class A)";
+            else if(ipParts[0] === 172 && (ipParts[1] >= 16 && ipParts[1] <= 31)) type = "Private (Class B)";
+            else if(ipParts[0] === 192 && ipParts[1] === 168) type = "Private (Class C)";
+            else if(ipParts[0] === 127) type = "Loopback";
+
+            // Update UI
+            document.getElementById('sub-ip').innerText = ipStr + " /" + cidr;
+            document.getElementById('sub-net').innerText = netParts.join('.');
+            document.getElementById('sub-mask').innerText = maskStr;
+            document.getElementById('sub-broad').innerText = broadParts.join('.');
+            document.getElementById('sub-wild').innerText = wildParts.join('.');
+            document.getElementById('sub-hosts').innerText = Math.pow(2, 32 - cidr).toLocaleString();
+            document.getElementById('sub-usable').innerText = (hosts > 0 ? hosts : 0).toLocaleString();
+            document.getElementById('sub-range').innerText = (hosts > 0) ? `${firstIP.join('.')}  -  ${lastIP.join('.')}` : 'N/A';
+            document.getElementById('sub-bin').innerText = maskParts.map(n => n.toString(2).padStart(8,'0')).join('.');
+            document.getElementById('sub-type').innerText = type;
+
+            let ipClass = 'Unknown';
+            if(ipParts[0] <= 126) ipClass = 'A';
+            else if(ipParts[0] <= 191) ipClass = 'B';
+            else if(ipParts[0] <= 223) ipClass = 'C';
+            else if(ipParts[0] <= 239) ipClass = 'D (Multicast)';
+            else ipClass = 'E';
+            document.getElementById('sub-class').innerText = ipClass;
+        }
+
+        /* === 3. Hash === */
+        async function calcHash() {
+            const text = document.getElementById('hash-input').value;
+            if (!text) { document.getElementById('hash-out').innerText = '...'; return; }
+            const msgBuffer = new TextEncoder().encode(text);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            document.getElementById('hash-out').innerText = hashHex;
+        }
+
+        /* === 4. Base64 === */
+        let b64Mode = 'enc';
+        function setMode(m) {
+            b64Mode = m;
+            document.getElementById('btn-enc').className = m === 'enc' ? 'btn btn-outline active-mode' : 'btn btn-outline';
+            document.getElementById('btn-dec').className = m === 'dec' ? 'btn btn-outline active-mode' : 'btn btn-outline';
+            processBase64();
+        }
+        function processBase64() {
+            const val = document.getElementById('b64-input').value;
+            try {
+                if (b64Mode === 'enc') document.getElementById('b64-out').innerText = btoa(unescape(encodeURIComponent(val)));
+                else document.getElementById('b64-out').innerText = decodeURIComponent(escape(atob(val)));
+            } catch (e) { document.getElementById('b64-out').innerText = 'Invalid'; }
+        }
+
+        /* === 5. URL === */
+        function urlProc(mode) {
+             const val = document.getElementById('url-input').value;
+             try {
+                if (mode === 'enc') document.getElementById('url-out').innerText = encodeURIComponent(val);
+                else document.getElementById('url-out').innerText = decodeURIComponent(val);
+            } catch(e) { document.getElementById('url-out').innerText = 'Error'; }
+        }
+
+        /* === 6. Unix === */
+        function convUnix(dir) {
+            const val = document.getElementById('unix-in').value;
+            if(!val) return;
+            document.getElementById('date-in').value = new Date(val * 1000).toLocaleString();
+        }
+         function setNowUnix() {
+             const now = Math.floor(Date.now()/1000);
+             document.getElementById('unix-in').value = now;
+             convUnix();
+         }
+
+        /* === 7. IP & WebRTC Leak === */
+        async function fetchIP() {
+            const display = document.getElementById('my-ip');
+            display.innerHTML = '<span class="fas fa-spinner fa-spin"></span> Scanning...';
+            
+            // 1. WebRTC Detection (The "Fingerprint" method)
+            let rtcIP = 'Checking...';
+            try {
+                const pc = new RTCPeerConnection({iceServers: [{urls: 'stun:stun.l.google.com:19302'}]});
+                pc.createDataChannel('');
+                pc.createOffer().then(o => pc.setLocalDescription(o));
+                pc.onicecandidate = (ice) => {
+                    if(ice && ice.candidate && ice.candidate.candidate) {
+                        const res = /([0-9]{1,3}(\.[0-9]{1,3}){3})/.exec(ice.candidate.candidate);
+                        if(res) {
+                            rtcIP = res[1];
+                            updateIPDisplay(apiIP, rtcIP);
+                            pc.close();
+                        }
+                    }
+                };
+                // Timeout for WebRTC
+                setTimeout(() => { if(rtcIP === 'Checking...') { rtcIP = 'Not Leaked / Blocked'; updateIPDisplay(apiIP, rtcIP); } }, 3000);
+            } catch(e) { rtcIP = 'Error'; }
+
+            // 2. API Detection (Multi-Source)
+            let apiIP = 'Scanning...';
+            const apis = ['https://api.ipify.org?format=json', 'https://api.db-ip.com/v2/free/self'];
+            
+            for(const url of apis) {
+                try {
+                    const res = await fetch(url);
+                    if(res.ok) {
+                        const data = await res.json();
+                        apiIP = data.ip || data.ipAddress;
+                        break;
+                    }
+                } catch(e) {}
+            }
+            if(apiIP === 'Scanning...') apiIP = 'Failed to fetch';
+            
+            updateIPDisplay(apiIP, rtcIP);
+        }
+
+        function updateIPDisplay(api, rtc) {
+            const display = document.getElementById('my-ip');
+            display.innerHTML = `
+                <div style="margin-bottom:5px;"><strong style="color:var(--primary);">API Source:</strong> ${api}</div>
+                <div><strong style="color:var(--mag-red);">WebRTC Leak:</strong> ${rtc}</div>
+            `;
+        }
+
+        /* === 8. Ports === */
+        const portInfo = {
+            '21': 'FTP Control', '22': 'SSH', '23': 'Telnet', '25': 'SMTP', '53': 'DNS',
+            '80': 'HTTP', '443': 'HTTPS', '445': 'SMB', '3306': 'MySQL', '3389': 'RDP', '5432': 'Postgres'
+        };
+        function showPortInfo() {
+            const p = document.getElementById('port-select').value;
+            document.getElementById('port-desc').innerText = portInfo[p] || 'Select...';
+        }
+
+        /* === 9. Data === */
+        function convData() {
+            const val = parseFloat(document.getElementById('data-val').value);
+            const unit = document.getElementById('data-unit').value;
+            if(isNaN(val)) return;
+            let bytes = 0;
+            if(unit === 'GB') bytes = val * 1073741824;
+            if(unit === 'MB') bytes = val * 1048576;
+            if(unit === 'KB') bytes = val * 1024;
+            if(unit === 'Bytes') bytes = val;
+            
+            document.getElementById('data-out').innerText = 
+                `${bytes.toLocaleString()} B | ${(bytes/1024).toFixed(2)} KB | ${(bytes/1048576).toFixed(2)} MB | ${(bytes/1073741824).toFixed(2)} GB`;
+        }
+
+        /* === 10. JWT === */
+        function decodeJWT() {
+            const jwt = document.getElementById('jwt-in').value;
+            try {
+                const parts = jwt.split('.');
+                const h = JSON.stringify(JSON.parse(atob(parts[0])), null, 2);
+                const p = JSON.stringify(JSON.parse(atob(parts[1])), null, 2);
+                document.getElementById('jwt-out').innerText = h + "\n\n" + p;
+            } catch(e) { document.getElementById('jwt-out').innerText = "Invalid JWT"; }
+        }
+
+        /* === 11. Chmod === */
+        function calcChmod() {
+             let u=0, g=0, o=0;
+             document.querySelectorAll('.perm-chk:checked').forEach(c => {
+                 let v = parseInt(c.value);
+                 if(v >= 100) u += v/100;
+                 else if(v >= 10) g += v/10;
+                 else o += v;
+             });
+             const map = ['---','--x','-w-','-wx','r--','r-x','rw-','rwx'];
+             document.getElementById('chmod-val').innerText = `${u}${g}${o}`;
+             document.getElementById('chmod-str').innerText = map[u]+map[g]+map[o];
+        }
+
+        /* === 12. Base === */
+        function convBase(from) {
+            let val = document.getElementById(`base-${from}`).value;
+            let d = NaN;
+            if(from=='dec') d = parseInt(val);
+            if(from=='bin') d = parseInt(val, 2);
+            if(from=='hex') d = parseInt(val, 16);
+            
+            if(!isNaN(d)) {
+                if(from!='dec') document.getElementById('base-dec').value = d;
+                if(from!='bin') document.getElementById('base-bin').value = d.toString(2);
+                if(from!='hex') document.getElementById('base-hex').value = d.toString(16).toUpperCase();
+            }
+        }
+
+        /* === 13. UUID === */
+        function genUUID() { document.getElementById('uuid-out').innerText = crypto.randomUUID(); }
+
+        /* === 14. ROT13 === */
+        function doRot13() {
+            document.getElementById('rot-out').innerText = document.getElementById('rot-in').value.replace(/[a-zA-Z]/g,c=>{
+                return String.fromCharCode((c<="Z"?90:122)>=(c=c.charCodeAt(0)+13)?c:c-26);
+            });
+        }
+
+        /* === 15. Payloads === */
+        function showPayload(t) { document.getElementById(t+'-out').innerText = document.getElementById(t+'-sel').value; }
+
+        /* === 16. Device Intelligence (Advanced) === */
+        async function getDeviceInfo() {
+             const n = navigator;
+             
+             // Browser
+             document.getElementById('info-ua').innerText = n.userAgent;
+             document.getElementById('info-browser').innerText = getBrowserName(n.userAgent);
+             document.getElementById('info-os').innerText = n.platform;
+             document.getElementById('info-lang').innerText = n.language;
+             document.getElementById('info-cookies').innerText = n.cookieEnabled ? "Enabled" : "Disabled";
+             document.getElementById('info-dnt').innerText = n.doNotTrack || "Unspecified";
+             
+             // Hardware
+             document.getElementById('info-cpu').innerText = n.hardwareConcurrency || "?";
+             document.getElementById('info-ram').innerText = n.deviceMemory ? (n.deviceMemory + " GB+") : "?";
+             document.getElementById('info-res').innerText = `${screen.width} x ${screen.height}`;
+             document.getElementById('info-depth').innerText = screen.colorDepth + "-bit";
+             document.getElementById('info-pixel').innerText = window.devicePixelRatio;
+             
+             // GPU (WebGL)
+             try {
+                const canvas = document.createElement('canvas');
+                const gl = canvas.getContext('webgl');
+                const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+                const vendor = gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL);
+                const renderer = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
+                document.getElementById('info-gpu').innerText = renderer.replace(/ANGLE \((.*)\)/, '$1');
+             } catch(e) { document.getElementById('info-gpu').innerText = "N/A"; }
+
+             // Connection
+             if(n.connection) {
+                document.getElementById('info-net-type').innerText = n.connection.effectiveType;
+                document.getElementById('info-downlink').innerText = n.connection.downlink + " Mbps";
+                document.getElementById('info-rtt').innerText = n.connection.rtt + " ms";
+             }
+
+             // Location & Time
+             document.getElementById('info-tz').innerText = Intl.DateTimeFormat().resolvedOptions().timeZone;
+             document.getElementById('info-time').innerText = new Date().toLocaleTimeString();
+             
+             // Geolocation
+             if(n.geolocation) {
+                 n.geolocation.getCurrentPosition(
+                     (pos) => {
+                         document.getElementById('info-lat').innerText = pos.coords.latitude.toFixed(4);
+                         document.getElementById('info-lon').innerText = pos.coords.longitude.toFixed(4);
+                         document.getElementById('info-lat').classList.remove('blur-load');
+                         document.getElementById('info-lon').classList.remove('blur-load');
+                     },
+                     (err) => {
+                         document.getElementById('info-lat').innerText = "Denied/Error";
+                         document.getElementById('info-lon').innerText = "Denied/Error";
+                     }
+                 );
+             }
+
+             // Battery
+             if(n.getBattery) {
+                 try {
+                    const batt = await n.getBattery();
+                    document.getElementById('info-bat-level').innerText = Math.round(batt.level * 100) + "%";
+                    document.getElementById('info-bat-status').innerText = batt.charging ? "Charging ⚡" : "Discharging";
+                    document.getElementById('info-bat-time').innerText = batt.charging ? "N/A" : (batt.dischargingTime === Infinity ? "?" : (batt.dischargingTime/60).toFixed(0) + " min");
+                 } catch(e) {}
+             } else {
+                 document.getElementById('info-bat-level').innerText = "API Not Supported";
+             }
+             
+             // Canvas Fingerprint Hash
+             setTimeout(() => {
+                 const c = document.createElement('canvas');
+                 const ctx = c.getContext('2d');
+                 ctx.textBaseline = "top";
+                 ctx.font = "14px 'Arial'";
+                 ctx.textBaseline = "alphabetic";
+                 ctx.fillStyle = "#f60";
+                 ctx.fillRect(125,1,62,20);
+                 ctx.fillStyle = "#069";
+                 ctx.fillText("CyberTools_FP", 2, 15);
+                 ctx.fillStyle = "rgba(102, 204, 0, 0.7)";
+                 ctx.fillText("CyberTools_FP", 4, 17);
+                 const dataURI = c.toDataURL();
+                 
+                 // Simple Hash of DataURI
+                 let hash = 0;
+                 for (let i = 0; i < dataURI.length; i++) {
+                    const char = dataURI.charCodeAt(i);
+                    hash = ((hash << 5) - hash) + char;
+                    hash = hash & hash;
+                 }
+                 document.getElementById('info-canvas-hash').innerText = Math.abs(hash).toString(16).toUpperCase();
+             }, 100);
+             
+             // Quick IP Mini-Check
+             try {
+                const res = await fetch('https://api.ipify.org?format=json');
+                const d = await res.json();
+                document.getElementById('info-ip-mini').innerText = d.ip;
+             } catch(e) {}
+        }
+        
+        function getBrowserName(ua) {
+            if(ua.includes("Firefox")) return "Firefox";
+            if(ua.includes("SamsungBrowser")) return "Samsung Internet";
+            if(ua.includes("Opera") || ua.includes("OPR")) return "Opera";
+            if(ua.includes("Trident")) return "Internet Explorer";
+            if(ua.includes("Edge")) return "Edge";
+            if(ua.includes("Chrome")) return "Chrome";
+            if(ua.includes("Safari")) return "Safari";
+            return "Unknown";
+        }
+        getDeviceInfo();
+
+        /* === 17. Color === */
+        function updateColorFromPicker() {
+            const hex = document.getElementById('color-picker').value;
+            document.getElementById('color-hex').value = hex;
+            hexToRgb(hex);
+        }
+        function updateColorFromHex() {
+            const hex = document.getElementById('color-hex').value;
+            document.getElementById('color-picker').value = hex;
+            hexToRgb(hex);
+        }
+        function hexToRgb(h) {
+             let r=0,g=0,b=0;
+             if(h.length==7) {
+                 r=parseInt(h.substr(1,2),16); g=parseInt(h.substr(3,2),16); b=parseInt(h.substr(5,2),16);
+                 document.getElementById('color-rgb').innerText = `rgb(${r},${g},${b})`;
+             }
+        }
+        
+        /* === 18. Case === */
+        function convCase(t) {
+            let v = document.getElementById('case-in').value;
+            if(t=='upper') v = v.toUpperCase();
+            if(t=='lower') v = v.toLowerCase();
+            if(t=='title') v = v.replace(/\w\S*/g, w => w.replace(/^\w/, c => c.toUpperCase()));
+            document.getElementById('case-out').innerText = v;
+        }
+
+        /* === Utils === */
+        function copyToClipboard(id) {
+            navigator.clipboard.writeText(document.getElementById(id).innerText);
+            // Visual feedback handled by CSS active state or simple alert if needed, but keeping it clean.
+        }
+
+        // Init
+        updatePass();
+        document.getElementById('ip-in').value = '192.168.1.100';
+        calcSubnetFull();
+        
+    </script>
+</body>
+</html>

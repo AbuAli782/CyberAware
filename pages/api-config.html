@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>إعدادات الارتباط | API Config</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .api-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+            transition: 0.3s;
+        }
+
+        .api-card:hover {
+            border-color: var(--primary);
+        }
+
+        .api-card.active {
+            border-right: 4px solid var(--success);
+        }
+
+        .form-container {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            color: white;
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--primary);
+            outline: none;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-left: 0.5rem;
+            transition: 0.2s;
+        }
+
+        .btn-edit {
+            background: rgba(255, 204, 0, 0.2);
+            color: var(--warning);
+            border: 1px solid rgba(255, 204, 0, 0.3);
+        }
+
+        .btn-delete {
+            background: rgba(255, 0, 85, 0.2);
+            color: var(--accent);
+            border: 1px solid rgba(255, 0, 85, 0.3);
+        }
+
+        .btn-edit:hover {
+            background: var(--warning);
+            color: black;
+        }
+
+        .btn-delete:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        #test-status {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <header></header>
+    <main class="container">
+        <div class="fade-in" style="margin-top: 3rem; max-width: 800px; margin-left: auto; margin-right: auto;">
+
+            <div style="text-align: center; margin-bottom: 2.5rem;">
+                <h1 class="glow-text">مدير النماذج والخدمات</h1>
+                <p>قم بربط المنصة بأي نموذج ذكاء اصطناعي خارجي بسهولة.</p>
+            </div>
+
+            <!-- Editor Form -->
+            <div class="form-container">
+                <h3
+                    style="margin-bottom: 1.5rem; color: var(--primary); display: flex; justify-content: space-between;">
+                    <span id="form-title"><i class="fas fa-plus-circle"></i> إضافة نموذج جديد</span>
+                    <button id="btn-cancel" class="btn btn-outline"
+                        style="font-size: 0.8rem; padding: 0.3rem 0.8rem; display: none;"
+                        onclick="resetForm()">إلغاء</button>
+                </h3>
+
+                <input type="hidden" id="edit-id">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>اسم النموذج (Model Name)</label>
+                        <input type="text" id="api-name" placeholder="مثال: GPT-4 Scanner">
+                    </div>
+                    <div class="form-group">
+                        <label>نوع الخدمة (Category)</label>
+                        <select id="api-category">
+                            <option value="text">تحليل نصوص (Text Analysis)</option>
+                            <option value="url">فحص روابط (URL Scanner)</option>
+                            <option value="media">تحليل وسائط (Media Check)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>رابط النموذج (API Endpoint)</label>
+                        <input type="url" id="api-url" placeholder="https://api.openai.com/v1/chat/completions"
+                            style="direction: ltr;">
+                    </div>
+                    <div class="form-group">
+                        <label>طريقة الإرسال (Method)</label>
+                        <select id="api-method">
+                            <option value="POST">POST</option>
+                            <option value="GET">GET</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>مفتاح API (API Key)</label>
+                        <input type="password" id="api-key" placeholder="sk-..." style="direction: ltr;">
+                        <p style="font-size: 0.7rem; color: var(--text-muted); margin-top: 5px;">يترك فارغاً إذا كان
+                            الرابط عاماً.</p>
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: center; margin-top: 1.5rem;">
+                        <label class="switch" style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                            <input type="checkbox" id="use-proxy" style="width: auto;">
+                            <span>تفعيل وسيط العبور (Fix CORS Error)</span>
+                        </label>
+                        <i class="fas fa-info-circle"
+                            title="استخدم هذا الخيار إذا ظهر لك خطأ Failed to fetch. يقوم بتمرير الطلب عبر وسيط لكسر حماية المتصفح."
+                            style="margin-right: 10px; color: var(--text-muted);"></i>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button class="btn btn-primary" onclick="saveApi()" style="flex: 2;">
+                        <i class="fas fa-save"></i> حفظ وإضافة
+                    </button>
+                    <button class="btn btn-outline" onclick="testConnection()" style="flex: 1;">
+                        <i class="fas fa-plug"></i> اختبار الاتصال
+                    </button>
+                </div>
+
+                <div id="test-status"></div>
+            </div>
+
+            <!-- List -->
+            <h3 style="margin-bottom: 1.5rem;">النماذج المضافة</h3>
+            <div id="api-list">
+                <!-- Items injected here -->
+            </div>
+
+        </div>
+    </main>
+    <footer></footer>
+
+    <script src="../js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', renderList);
+
+        function getApis() {
+            return JSON.parse(localStorage.getItem('custom_apis') || '[]');
+        }
+
+        // 1. SAVE / ADD / UPDATE
+        function saveApi() {
+            const id = document.getElementById('edit-id').value;
+            const name = document.getElementById('api-name').value;
+            const category = document.getElementById('api-category').value;
+            const url = document.getElementById('api-url').value;
+            const key = document.getElementById('api-key').value;
+            const method = document.getElementById('api-method').value;
+            const useProxy = document.getElementById('use-proxy').checked;
+
+            if (!name || !url) return alert('الرجاء تعبئة اسم النموذج والرابط على الأقل.');
+
+            let apis = getApis();
+
+            const newApi = {
+                id: id ? parseInt(id) : Date.now(),
+                name,
+                category,
+                url,
+                key,
+                method,
+                useProxy,
+                timestamp: new Date().toISOString()
+            };
+
+            if (id) {
+                // Update existing
+                const index = apis.findIndex(a => a.id == id);
+                if (index !== -1) apis[index] = newApi;
+            } else {
+                // Add new
+                apis.push(newApi);
+            }
+
+            localStorage.setItem('custom_apis', JSON.stringify(apis));
+
+            alert(id ? 'تم تعديل البيانات بنجاح!' : 'تم إضافة النموذج بنجاح!');
+            resetForm();
+            renderList();
+        }
+
+        // 2. EDIT PREP
+        function editApi(id) {
+            const apis = getApis();
+            const api = apis.find(a => a.id === id);
+            if (!api) return;
+
+            document.getElementById('edit-id').value = api.id;
+            document.getElementById('api-name').value = api.name;
+            document.getElementById('api-category').value = api.category;
+            document.getElementById('api-url').value = api.url;
+            document.getElementById('api-key').value = api.key;
+            document.getElementById('api-method').value = api.method || 'POST';
+            document.getElementById('use-proxy').checked = api.useProxy || false;
+
+            document.getElementById('form-title').innerHTML = '<i class="fas fa-edit"></i> تعديل النموذج';
+            document.getElementById('btn-cancel').style.display = 'inline-block';
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 3. DELETE
+        function deleteApi(id) {
+            if (!confirm('هل أنت متأكد من حذف هذا النموذج؟')) return;
+            let apis = getApis().filter(a => a.id !== id);
+            localStorage.setItem('custom_apis', JSON.stringify(apis));
+            renderList();
+        }
+
+        async function testConnection() {
+            let url = document.getElementById('api-url').value;
+            const key = document.getElementById('api-key').value;
+            const method = document.getElementById('api-method').value;
+
+            if (!url) return alert('أدخل الرابط أولاً للاختبار');
+
+            const statusBox = document.getElementById('test-status');
+            statusBox.style.display = 'block';
+            statusBox.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> جاري الاتصال...';
+            statusBox.style.background = 'rgba(255,255,255,0.05)';
+            statusBox.style.color = 'white';
+
+            try {
+                // 1. Try Configured Method (Direct)
+                await tryFetch(url, method, key);
+                showSuccess(statusBox, "تم الاتصال بنجاح (Direct)!");
+            } catch (err) {
+                console.warn("Direct failed, retrying...");
+
+                try {
+                    // 2. Try Configured Method (Proxy)
+                    const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+                    await tryFetch(proxyUrl, method, key);
+                    showSuccess(statusBox, "تم الاتصال بنجاح (عبر Proxy)!");
+                    if (document.getElementById('use-proxy')) document.getElementById('use-proxy').checked = true;
+
+                } catch (proxyErr) {
+                    // 3. Last Resort: Try GET via Proxy (useful if user selected POST for a GET-only endpoint)
+                    if (method === 'POST') {
+                        try {
+                            const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+                            await tryFetch(proxyUrl, 'GET', key);
+                            showSuccess(statusBox, "تم الاتصال بنجاح (GET Fallback)!");
+                            alert('ملاحظة: نجح الاتصال باستخدام GET، لكنك اخترت POST. قد تحتاج لتغيير النوع.');
+                            return;
+                        } catch (e) { }
+                    }
+
+                    statusBox.innerHTML = `<i class="fas fa-times-circle"></i> فشل الاتصال: ${proxyErr.message}`;
+                    statusBox.style.background = 'rgba(255, 0, 85, 0.1)';
+                    statusBox.style.color = 'var(--accent)';
+                }
+            }
+        }
+
+        async function tryFetch(url, method, key) {
+            const controller = new AbortController();
+            setTimeout(() => controller.abort(), 10000);
+
+            const headers = { 'Content-Type': 'application/json' };
+            if (key) headers['Authorization'] = `Bearer ${key}`;
+
+            // If it's a GET request, don't send body
+            const body = method === 'POST' ? JSON.stringify({ msg: "Ping" }) : null;
+
+            const res = await fetch(url, { method, headers, body, signal: controller.signal });
+            if (!res.ok && res.status !== 400 && res.status !== 405 && res.status !== 422 && res.status !== 403) {
+                // 403 Forbidden is often a valid "Connected" response for protected APIs without correct key logic in test
+                throw new Error(`Server status ${res.status}`);
+            }
+            return res;
+        }
+
+        function showSuccess(el, msg) {
+            el.innerHTML = `<i class="fas fa-check-circle"></i> ${msg}`;
+            el.style.background = 'rgba(0, 255, 136, 0.1)';
+            el.style.color = 'var(--success)';
+        }
+
+        // 5. RENDER LIST & INJECT DEFAULT
+        function renderList() {
+            let apis = getApis();
+            const list = document.getElementById('api-list');
+
+            // INJECT DEFAULT IF EMPTY
+            if (apis.length === 0) {
+                const defaultApi = {
+                    id: 1,
+                    name: 'Default Security Core',
+                    category: 'text',
+                    url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent',
+                    key: 'AQ.Ab8RN6L89gXrBsyMgsobWfyoBHIuSPSKzLA6kqEBS1gXJhdnWw',
+                    method: 'POST',
+                    useProxy: true,
+                    timestamp: new Date().toISOString()
+                };
+                const vtApi = {
+                    id: 2,
+                    name: 'VirusTotal Scanner',
+                    category: 'url',
+                    url: 'https://www.virustotal.com/api/v3/urls',
+                    key: '093da60df7378ed7db2cb8c7cc8067ecad6142797f83ad8514288f90a36b318c',
+                    method: 'POST',
+                    useProxy: false, // Force Direct for VT logic in api.js
+                    timestamp: new Date().toISOString()
+                };
+                const groqText = {
+                    id: 3,
+                    name: 'Groq DeepText AI',
+                    category: 'text',
+                    url: 'https://api.groq.com/openai/v1/chat/completions',
+                    key: 'ENTER_YOUR_GROQ_API_KEY',
+                    method: 'POST',
+                    useProxy: false,
+                    timestamp: new Date().toISOString()
+                };
+                const groqVision = {
+                    id: 4,
+                    name: 'Groq Vision Guard',
+                    category: 'media',
+                    url: 'https://api.groq.com/openai/v1/chat/completions',
+                    key: 'ENTER_YOUR_GROQ_API_KEY',
+                    method: 'POST',
+                    useProxy: false,
+                    timestamp: new Date().toISOString()
+                };
+                apis.push(defaultApi, vtApi, groqText, groqVision);
+                localStorage.setItem('custom_apis', JSON.stringify(apis));
+                console.log("Injected Default APIs (Groq+VT)");
+            }
+
+            list.innerHTML = '';
+            apis.forEach(api => {
+                const item = document.createElement('div');
+                item.className = 'api-card';
+                item.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h3 style="margin: 0 0 0.5rem 0;">${api.name}</h3>
+                            <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.4rem;">
+                                <span class="badge badge-low" style="background: rgba(0,243,255,0.1); color: var(--primary);">${api.category}</span>
+                                <span style="margin-right: 10px; font-family: monospace;">${api.method}</span>
+                                <span style="font-size: 0.7rem; color: #888;">Key: ${api.key.substring(0, 6)}...</span>
+                            </div>
+                        </div>
+                        <div>
+                            <button class="action-btn btn-edit" onclick="editApi(${api.id})"><i class="fas fa-edit"></i></button>
+                            <button class="action-btn btn-delete" onclick="deleteApi(${api.id})"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function resetForm() {
+            document.getElementById('edit-id').value = '';
+            document.getElementById('api-name').value = '';
+            document.getElementById('api-category').value = 'text';
+            document.getElementById('api-url').value = '';
+            document.getElementById('api-key').value = '';
+            document.getElementById('api-method').value = 'POST';
+            document.getElementById('use-proxy').checked = false;
+
+            document.getElementById('form-title').innerHTML = '<i class="fas fa-plus-circle"></i> إضافة نموذج جديد';
+            document.getElementById('btn-cancel').style.display = 'none';
+            document.getElementById('test-status').style.display = 'none';
+        }
+    </script>
+</body>
+
+</html>

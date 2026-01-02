@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الوعي السيبراني | التحليل الذكي</title>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <header></header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="container" style="padding-top: 4rem; text-align: center; min-height: 80vh; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+            <div class="fade-in">
+                <div style="font-size: 4rem; margin-bottom: 1rem; color: var(--primary);">
+                    <i class="fas fa-fingerprint glow-text"></i>
+                </div>
+                <h1 style="font-size: 3rem; margin-bottom: 1rem;">
+                    احمِ نفسك من <span class="text-gradient">الهجمات السيبرانية</span>
+                </h1>
+                <p style="font-size: 1.2rem; max-width: 700px; margin: 0 auto 3rem;">
+                    منصة مدعومة بالذكاء الاصطناعي لكشف التزييف العميق، روابط التصيد، ورسائل الهندسة الاجتماعية في ثوانٍ.
+                </p>
+
+                <!-- Unified Scanner -->
+                <div class="bg-glass" style="padding: 2rem; max-width: 800px; margin: 0 auto; width: 100%;">
+                    <div style="display: flex; gap: 1rem; margin-bottom: 2rem; justify-content: center;">
+                        <button class="btn btn-outline active-mode" id="mode-text"><i class="fas fa-align-left"></i> نص / رابط</button>
+                        <button class="btn btn-outline" id="mode-media"><i class="fas fa-image"></i> صورة / فيديو</button>
+                    </div>
+
+                    <!-- Text Input -->
+                    <div id="input-text-group">
+                        <textarea id="scan-input" rows="4" placeholder="ألصق النص أو الرابط هنا للتحليل الفوري..."></textarea>
+                    </div>
+
+                    <!-- Media Input -->
+                    <div id="input-media-group" style="display: none;">
+                        <div style="border: 2px dashed var(--border-light); padding: 3rem; border-radius: 8px; cursor: pointer; transition: 0.3s;" id="drop-zone">
+                            <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+                            <p>اضغط للرفع أو اسحب الملف هنا</p>
+                            <input type="file" id="file-input" hidden accept="image/*,video/*,audio/*">
+                            <p id="file-name" style="color: var(--primary); margin-top: 0.5rem; display: none;"></p>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 2rem;">
+                        <button class="btn btn-primary" style="width: 100%; font-size: 1.2rem;" onclick="performScan()">
+                            <i class="fas fa-search-shield"></i> بدأ التحليل الذكي
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Container -->
+                <div id="scan-result" class="bg-glass fade-in" style="margin-top: 2rem; padding: 2rem; max-width: 800px; margin-left: auto; margin-right: auto; display: none; text-align: right;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border-light); padding-bottom: 1rem;">
+                        <h3>نتائج التحليل</h3>
+                        <span class="badge" id="res-badge">HIGH RISK</span>
+                    </div>
+                    <div class="grid-res" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                        <div>
+                            <p><strong>نوع التهديد:</strong> <span id="res-type">-</span></p>
+                            <p><strong>نسبة الخطر:</strong> <span id="res-score" style="font-size: 1.5rem; font-weight: bold;">-</span></p>
+                        </div>
+                        <div>
+                             <p><strong>التفسير:</strong></p>
+                             <p id="res-explanation" style="font-size: 0.9rem; color: var(--text-muted);">-</p>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-light);">
+                         <a href="pages/dashboard.html" class="btn btn-outline" style="width: 100%;">عرض التفاصيل الكاملة في لوحة التحكم</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer></footer>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/analysis.js"></script>
+    <script src="js/main.js"></script>
+
+    <script>
+        // Inline Interface Logic
+        const modeTextBtn = document.getElementById('mode-text');
+        const modeMediaBtn = document.getElementById('mode-media');
+        const textGroup = document.getElementById('input-text-group');
+        const mediaGroup = document.getElementById('input-media-group');
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const fileNameDisplay = document.getElementById('file-name');
+        
+        let currentInput = null; // Will define what we send
+
+        // Toggles
+        modeTextBtn.onclick = () => {
+            textGroup.style.display = 'block';
+            mediaGroup.style.display = 'none';
+            modeTextBtn.classList.add('active-mode'); // Should add CSS for this
+            modeTextBtn.style.background = 'rgba(0, 243, 255, 0.1)';
+            modeMediaBtn.style.background = 'transparent';
+            currentInput = 'text';
+        };
+
+        modeMediaBtn.onclick = () => {
+            textGroup.style.display = 'none';
+            mediaGroup.style.display = 'block';
+            modeMediaBtn.style.background = 'rgba(0, 243, 255, 0.1)';
+            modeTextBtn.style.background = 'transparent';
+            currentInput = 'media';
+        };
+
+        // Initialize State
+        modeTextBtn.click();
+
+        // File Handling
+        dropZone.onclick = () => fileInput.click();
+        
+        fileInput.onchange = (e) => {
+            if (e.target.files[0]) {
+                const file = e.target.files[0];
+                fileNameDisplay.textContent = `تم اختيار: ${file.name}`;
+                fileNameDisplay.style.display = 'block';
+            }
+        };
+
+        // Scan Logic
+        async function performScan() {
+            const btn = document.querySelector('.btn-primary');
+            const resultBox = document.getElementById('scan-result');
+            
+            // Get Input
+            let dataToScan;
+            if (currentInput === 'text') {
+                dataToScan = document.getElementById('scan-input').value;
+                if (!dataToScan) return alert('الرجاء إدخال نص أو رابط');
+            } else {
+                if (!fileInput.files[0]) return alert('الرجاء اختيار ملف');
+                dataToScan = fileInput.files[0];
+            }
+
+            // UI Loading State
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> جاري التحليل...';
+            btn.disabled = true;
+            resultBox.style.display = 'none';
+
+            try {
+                // Call Analysis Controller
+                const result = await Analyzer.processInput(dataToScan);
+
+                // Update UI
+                document.getElementById('res-type').innerText = result.type === 'text' ? 'نص / هندسة اجتماعية' : (result.type === 'url' ? 'رابط خبيث' : 'وسائط متعددة');
+                
+                const scoreElem = document.getElementById('res-score');
+                scoreElem.innerText = result.riskScore + '%';
+                scoreElem.style.color = result.riskScore > 70 ? 'var(--accent)' : (result.riskScore > 40 ? 'var(--warning)' : 'var(--success)');
+                
+                const badge = document.getElementById('res-badge');
+                badge.className = `badge badge-${result.riskLevel.toLowerCase()}`;
+                badge.innerText = `${result.riskLevel} RISK`;
+
+                document.getElementById('res-explanation').innerText = result.explanation;
+
+                resultBox.style.display = 'block';
+
+            } catch (error) {
+                console.error(error);
+                alert('حدث خطأ أثناء التحليل');
+            } finally {
+                btn.innerHTML = '<i class="fas fa-search-shield"></i> بدأ التحليل الذكي';
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>كشف التزييف العميق | Media Forensics</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .scan-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, transparent, rgba(0, 243, 255, 0.4), transparent);
+            transform: translateY(-100%);
+            animation: scan 2s infinite linear;
+            pointer-events: none;
+            display: none;
+            z-index: 10;
+        }
+
+        @keyframes scan {
+            0% {
+                transform: translateY(-100%);
+            }
+
+            100% {
+                transform: translateY(100%);
+            }
+        }
+
+        .media-preview-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            background: #000;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .face-box {
+            position: absolute;
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <header></header>
+    <main class="container">
+        <div class="fade-in" style="margin-top: 3rem;">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <h1 class="glow-text">مركز التحقق من الوسائط</h1>
+                <p>كشف التزييف العميق في الصور والفيديو والصوت باستخدام خوارزميات الرؤية الحاسوبية.</p>
+            </div>
+
+            <div class="bg-glass" style="padding: 2rem; max-width: 900px; margin: 0 auto;">
+
+                <!-- Upload Area -->
+                <div id="upload-area"
+                    style="border: 2px dashed var(--border-light); padding: 3rem; text-align: center; cursor: pointer; border-radius: 12px; transition: 0.3s;">
+                    <i class="fas fa-photo-video"
+                        style="font-size: 3rem; margin-bottom: 1rem; color: var(--text-muted);"></i>
+                    <h3>اضغط للرفع أو اسحب الملفات</h3>
+                    <p class="text-muted">يدعم JPG, PNG, MP4, MP3 (Max 50MB)</p>
+                    <input type="file" id="media-input" hidden accept="image/*,video/*,audio/*">
+                </div>
+
+                <!-- Preview Area -->
+                <div id="preview-area" style="display: none; margin-top: 2rem;">
+                    <div class="media-preview-container">
+                        <img id="img-preview" style="max-width: 100%; max-height: 400px; display: none;" />
+                        <video id="video-preview" controls
+                            style="max-width: 100%; max-height: 400px; display: none;"></video>
+                        <div id="audio-preview-icon" style="display: none; text-align: center;">
+                            <i class="fas fa-file-audio" style="font-size: 5rem; color: var(--primary);"></i>
+                            <p id="audio-name" style="margin-top: 1rem;"></p>
+                        </div>
+
+                        <!-- FX -->
+                        <div class="scan-overlay" id="scan-fx"></div>
+                        <div class="face-box" id="face-box"></div>
+                    </div>
+
+                    <button class="btn btn-primary" style="width: 100%; margin-top: 1.5rem;" onclick="startScan()">
+                        <i class="fas fa-crosshairs"></i> تشغيل الفحص
+                    </button>
+                    <button class="btn btn-outline" style="width: 100%; margin-top: 0.5rem;" onclick="reset()">
+                        اختيار ملف آخر
+                    </button>
+                </div>
+
+                <!-- Results -->
+                <div id="result-area"
+                    style="display: none; margin-top: 2rem; border-top: 1px solid var(--border-light); padding-top: 2rem;">
+                    <div class="grid-res" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                        <div>
+                            <span style="font-size: 0.9rem; color: var(--text-muted);">النتيجة النهائية</span>
+                            <h2 style="font-size: 2.5rem;" id="final-verdict">Fake</h2>
+                            <p id="confidence-display">Confidence: 98%</p>
+                        </div>
+                        <div>
+                            <h4>الآثار الرقمية المرصودة:</h4>
+                            <ul id="artifacts-list" style="margin-right: 1.5rem; color: var(--text-muted);"></ul>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+    <footer></footer>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/analysis.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        const input = document.getElementById('media-input');
+        const uploadArea = document.getElementById('upload-area');
+        const previewArea = document.getElementById('preview-area');
+
+        uploadArea.onclick = () => input.click();
+
+        input.onchange = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            uploadArea.style.display = 'none';
+            previewArea.style.display = 'block';
+            document.getElementById('result-area').style.display = 'none';
+
+            // Reset previews
+            document.getElementById('img-preview').style.display = 'none';
+            document.getElementById('video-preview').style.display = 'none';
+            document.getElementById('audio-preview-icon').style.display = 'none';
+
+            if (file.type.startsWith('image/')) {
+                const img = document.getElementById('img-preview');
+                img.src = URL.createObjectURL(file);
+                img.style.display = 'block';
+            } else if (file.type.startsWith('video/')) {
+                const vid = document.getElementById('video-preview');
+                vid.src = URL.createObjectURL(file);
+                vid.style.display = 'block';
+            } else if (file.type.startsWith('audio/')) {
+                const el = document.getElementById('audio-preview-icon');
+                el.style.display = 'block';
+                document.getElementById('audio-name').innerText = file.name;
+            }
+        };
+
+        async function startScan() {
+            const scanFx = document.getElementById('scan-fx');
+            const resArea = document.getElementById('result-area');
+
+            scanFx.style.display = 'block';
+            resArea.style.display = 'none';
+
+            try {
+                const file = input.files[0];
+                const result = await Analyzer.processInput(file);
+
+                scanFx.style.display = 'none';
+                resArea.style.display = 'block';
+
+                const verdict = document.getElementById('final-verdict');
+                verdict.innerText = result.riskLevel === 'High' ? 'محــتوى مزيــف (Deepfake)' : 'محــتوى حقيــقي (Real)';
+                verdict.style.color = result.riskLevel === 'High' ? 'var(--accent)' : 'var(--success)';
+
+                document.getElementById('confidence-display').innerText = `ثقة النموذج: ${result.details.modelConfidence}`;
+
+                const list = document.getElementById('artifacts-list');
+                list.innerHTML = '';
+                result.details.artifactsDetected.forEach(item => {
+                    const li = document.createElement('li');
+                    li.innerText = item;
+                    list.appendChild(li);
+                });
+
+                // Keep the FaceBox for effect if High Risk & Image
+                if (result.riskLevel === 'High' && file.type.startsWith('image/')) {
+                    const fb = document.getElementById('face-box');
+                    fb.style.display = 'block';
+                    fb.style.top = '30%';
+                    fb.style.left = '40%';
+                    fb.style.width = '20%';
+                    fb.style.height = '30%';
+                }
+
+            } catch (e) {
+                console.error(e);
+                scanFx.style.display = 'none';
+            }
+        }
+
+        function reset() {
+            uploadArea.style.display = 'block';
+            previewArea.style.display = 'none';
+            input.value = '';
+            document.getElementById('face-box').style.display = 'none';
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>خريطة المنصة | Sitemap</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .map-section {
+            margin-bottom: 3rem;
+        }
+
+        .map-section h2 {
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            display: inline-block;
+            color: var(--primary);
+        }
+
+        .sitemap-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .page-link-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border-light);
+            transition: 0.3s;
+            display: block;
+        }
+
+        .page-link-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--primary);
+        }
+
+        .page-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--text-muted);
+        }
+
+        .page-link-card:hover .page-icon {
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <header></header>
+    <main class="container">
+        <div class="fade-in" style="margin-top: 3rem;">
+
+            <div style="text-align: center; margin-bottom: 4rem;">
+                <h1 class="glow-text">فهرس المنصة الشامل</h1>
+                <p>دليلك للوصول إلى كافة خدمات ووحدات CyberAware Enterprise</p>
+            </div>
+
+            <div class="map-section">
+                <h2><i class="fas fa-search"></i> مراكز التحليل (Analysis Centers)</h2>
+                <div class="sitemap-grid">
+                    <a href="../index.html" class="page-link-card">
+                        <div class="page-icon"><i class="fas fa-home"></i></div>
+                        <h3>الصفحة الرئيسية</h3>
+                        <p style="font-size: 0.8rem;">الماسح الموحد الذكي</p>
+                    </a>
+                    <a href="text-analysis.html" class="page-link-card">
+                        <div class="page-icon"><i class="fas fa-align-left"></i></div>
+                        <h3>تحليل النصوص</h3>
+                        <p style="font-size: 0.8rem;">كشف الهندسة الاجتماعية</p>
+                    </a>
+                    <a href="media-verification.html" class="page-link-card">
+                        <div class="page-icon"><i class="fas fa-photo-video"></i></div>
+                        <h3>كشف التزييف</h3>
+                        <p style="font-size: 0.8rem;">فحص الصور والفيديو</p>
+                    </a>
+                    <a href="link-analysis.html" class="page-link-card">
+                        <div class="page-icon"><i class="fas fa-link"></i></div>
+                        <h3>فحص الروابط</h3>
+                        <p style="font-size: 0.8rem;">كشف التصيد الاحتيالي</p>
+                    </a>
+                </div>
+            </div>
+
+            <div class="map-section">
+                <h2><i class="fas fa-chart-line"></i> الرصد والمراقبة (Monitoring)</h2>
+                <div class="sitemap-grid">
+                    <a href="dashboard.html" class="page-link-card">
+                        <div class="page-icon"><i class="fas fa-tachometer-alt"></i></div>
+                        <h3>لوحة التحكم</h3>
+                        <p style="font-size: 0.8rem;">إحصائيات وسجلات</p>
+                    </a>
+                    <a href="map.html" class="page-link-card">
+                        <div class="page-icon"><i class="fas fa-globe-americas"></i></div>
+                        <h3>خريطة التهديدات</h3>
+                        <p style="font-size: 0.8rem;">رصد الهجمات الحية</p>
+                    </a>
+                    <a href="breach.html" class="page-link-card">
+                        <div class="page-icon"><i class="fas fa-user-secret"></i></div>
+                        <h3>فحص التسريب</h3>
+                        <p style="font-size: 0.8rem;">Dark Web Monitor</p>
+                    </a>
+                    <a href="news.html" class="page-link-card">
+                        <div class="page-icon"><i class="fas fa-newspaper"></i></div>
+                        <h3>CyberPulse News</h3>
+                        <p style="font-size: 0.8rem;">أخبار وثغرات أمنية</p>
+                    </a>
+                </div>
+            </div>
+
+            <div class="map-section">
+                <h2><i class="fas fa-toolbox"></i> الأدوات والتعليم (Tools & Education)</h2>
+                <div class="sitemap-grid">
+                    <a href="tools.html" class="page-link-card">
+                        <div class="page-icon"><i class="fas fa-tools"></i></div>
+                        <h3>أدوات الأمان</h3>
+                        <p style="font-size: 0.8rem;">تشفير وتوليد كلمات سر</p>
+                    </a>
+                    <a href="education.html" class="page-link-card">
+                        <div class="page-icon"><i class="fas fa-book"></i></div>
+                        <h3>التوعية الأمنية</h3>
+                        <p style="font-size: 0.8rem;">مقالات ودروس</p>
+                    </a>
+                    <a href="quiz.html" class="page-link-card">
+                        <div class="page-icon"><i class="fas fa-graduation-cap"></i></div>
+                        <h3>الأكاديمية</h3>
+                        <p style="font-size: 0.8rem;">اختبارات وشهادات</p>
+                    </a>
+                </div>
+            </div>
+
+            <div class="map-section">
+                <h2><i class="fas fa-info-circle"></i> عن المنصة (About)</h2>
+                <div class="sitemap-grid">
+                    <a href="research.html" class="page-link-card">
+                        <div class="page-icon"><i class="fas fa-bullseye"></i></div>
+                        <h3>عن المنصة</h3>
+                        <p style="font-size: 0.8rem;">الرؤية والرسالة</p>
+                    </a>
+                    <a href="models.html" class="page-link-card">
+                        <div class="page-icon"><i class="fas fa-server"></i></div>
+                        <h3>شفافية النماذج</h3>
+                        <p style="font-size: 0.8rem;">Technical Docs</p>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </main>
+    <footer></footer>
+
+    <script src="../js/main.js"></script>
+</body>
+
+</html>

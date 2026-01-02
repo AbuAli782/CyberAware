@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>مركز التوعية الأمنية | CyberAware Academy</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .edu-hero {
+            background: linear-gradient(rgba(10, 14, 23, 0.8), rgba(10, 14, 23, 0.9)), url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80');
+            background-size: cover;
+            background-position: center;
+            padding: 4rem 2rem;
+            border-radius: 16px;
+            margin-bottom: 3rem;
+            text-align: center;
+            border: 1px solid var(--border-light);
+        }
+
+        .topic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .topic-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 2rem;
+            transition: var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .topic-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(0, 243, 255, 0.1);
+        }
+
+        .topic-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            opacity: 0.5;
+        }
+
+        .topic-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            color: var(--primary);
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+        }
+
+        .checklist-item i {
+            color: var(--success);
+        }
+
+        /* Tabs for modules */
+        .module-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 1rem;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+        }
+    </style>
+</head>
+
+<body>
+    <header></header>
+    <main class="container">
+        <div class="fade-in" style="margin-top: 3rem;">
+
+            <!-- Huge Hero Section -->
+            <div class="edu-hero">
+                <span class="badge badge-high" style="margin-bottom: 1rem; display: inline-block;">أكاديمية الوعي
+                    السيبراني</span>
+                <h1 style="font-size: 3.5rem; margin-bottom: 1.5rem;">دليلك الشامل <span class="text-gradient">للأمان
+                        الرقمي</span></h1>
+                <p style="font-size: 1.3rem; max-width: 800px; margin: 0 auto 2rem; color: var(--text-muted);">
+                    في عصر الذكاء الاصطناعي، لم يعد "الشك" خياراً بل ضرورة. تعلم كيف تحمي هويتك، أموالك، وبياناتك من
+                    أحدث تقنيات الاحتيال.
+                </p>
+                <div style="display: flex; gap: 1rem; justify-content: center;">
+                    <a href="#deepfakes" class="btn btn-primary">ابدأ التعلم</a>
+                    <a href="#checklist" class="btn btn-outline">قائمة التحقق السريع</a>
+                </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div
+                style="display: flex; justify-content: space-around; background: rgba(0,0,0,0.3); padding: 2rem; border-radius: 12px; margin-bottom: 4rem; flex-wrap: wrap; gap: 2rem; border: 1px solid var(--border-light);">
+                <div style="text-align: center;">
+                    <h2 style="color: var(--primary); font-size: 2.5rem;">+90%</h2>
+                    <p>زيادة في هجمات التزييف العميق</p>
+                </div>
+                <div style="text-align: center;">
+                    <h2 style="color: var(--secondary); font-size: 2.5rem;">$10B</h2>
+                    <p>خسائر سنوية بسبب الاحتيال الرقمي</p>
+                </div>
+                <div style="text-align: center;">
+                    <h2 style="color: var(--warning); font-size: 2.5rem;">3 ثوان</h2>
+                    <p>كافية لاستنساخ صوتك بال AI</p>
+                </div>
+            </div>
+
+            <!-- Module 1: Deepfakes -->
+            <section id="deepfakes" style="margin-bottom: 5rem;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem;">
+                    <h2 class="glow-text">01. التزييف العميق (Deepfakes)</h2>
+                    <i class="fas fa-video" style="font-size: 2rem; color: var(--text-muted);"></i>
+                </div>
+
+                <div class="topic-grid">
+                    <article class="topic-card">
+                        <div class="topic-icon"><i class="fas fa-theater-masks"></i></div>
+                        <h3>ما هو التزييف العميق؟</h3>
+                        <p>هو استخدام خوارزميات التعلم العميق (Deep Learning) لفبركة صور ومقاطع فيديو تبدو حقيقية
+                            للغاية. تقوم الشبكات العصبية (GANs) بدراسة ملامح الوجه من آلاف الصور لدمجها على وجه شخص آخر.
+                        </p>
+                        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                            <strong>الخطر:</strong> التشهير، الابتزاز، نشر الأخبار الكاذبة.
+                        </div>
+                    </article>
+
+                    <article class="topic-card">
+                        <div class="topic-icon"><i class="fas fa-eye"></i></div>
+                        <h3>كيف تكتشف الفيديو المزيف؟</h3>
+                        <ul style="list-style: none; padding: 0;">
+                            <li style="margin-bottom: 0.8rem; display: flex; gap: 0.5rem;"><i
+                                    class="fas fa-check-circle text-success"></i> <span>لاحظ حركة الرمش: البشر يرمشون كل
+                                    2-8 ثواني. التزييف السيء لا يرمش.</span></li>
+                            <li style="margin-bottom: 0.8rem; display: flex; gap: 0.5rem;"><i
+                                    class="fas fa-check-circle text-success"></i> <span>حدود الوجه: هل هناك ضبابية عند
+                                    خط الشعر أو الفك؟</span></li>
+                            <li style="margin-bottom: 0.8rem; display: flex; gap: 0.5rem;"><i
+                                    class="fas fa-check-circle text-success"></i> <span>الإضاءة: هل اتجاه الظلال على
+                                    الوجه يطابق الخلفية؟</span></li>
+                        </ul>
+                    </article>
+
+                    <article class="topic-card"
+                        style="background: rgba(189, 0, 255, 0.1); border-color: var(--secondary);">
+                        <div class="topic-icon" style="color: var(--secondary);"><i class="fas fa-microphone-alt"></i>
+                        </div>
+                        <h3>خطر الصوت المستنسخ (Voice Cloning)</h3>
+                        <p>بوجود 3 ثوانٍ فقط من صوتك، يمكن للـ AI تقليدك بدقة مخيفة. يستخدم المحتالون هذا للاتصال
+                            بعائلتك وطلب المال زاعمين أنك في ورطة.</p>
+                        <button class="btn btn-outline"
+                            style="margin-top: 1rem; border-color: var(--secondary); color: var(--secondary);">اسمع عينة
+                            (محاكاة)</button>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Module 2: Social Engineering -->
+            <section id="social-engineering" style="margin-bottom: 5rem;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem;">
+                    <h2 class="glow-text">02. الهندسة الاجتماعية (Social Engineering)</h2>
+                    <i class="fas fa-user-shield" style="font-size: 2rem; color: var(--text-muted);"></i>
+                </div>
+
+                <div class="bg-glass" style="padding: 3rem;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center;">
+                        <div>
+                            <h3>اختراق العقول قبل الأجهزة</h3>
+                            <p style="margin-bottom: 1.5rem;">الهندسة الاجتماعية لا تعتمد على ثغرات برمجية، بل على أخطاء
+                                بشرية. المهاجم يستغل عواطفك (الخوف، الطمع، الفضول، المساعدة) لجعلك تقوم بفعل يضر بأمنك.
+                            </p>
+
+                            <h4 style="margin-bottom: 1rem;">أشهر التكتيكات:</h4>
+                            <div class="checklist-item">
+                                <i class="fas fa-exclamation-triangle" style="color: var(--warning);"></i>
+                                <div>
+                                    <strong>الاستعجال (Urgency):</strong> "حسابك سيغلق خلال 24 ساعة! اضغط هنا الآن!"
+                                </div>
+                            </div>
+                            <div class="checklist-item">
+                                <i class="fas fa-briefcase" style="color: var(--primary);"></i>
+                                <div>
+                                    <strong>السلطة (Authority):</strong> "أنا مدير الدعم الفني، أحتاج كلمة المرور
+                                    للصيانة."
+                                </div>
+                            </div>
+                            <div class="checklist-item">
+                                <i class="fas fa-heart" style="color: var(--accent);"></i>
+                                <div>
+                                    <strong>التعاطف (Sympathy):</strong> "أنا عالق في المطار وأحتاج مساعدة مالية عاجلة."
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            style="background: rgba(0,0,0,0.5); padding: 2rem; border-radius: 12px; border: 1px dashed var(--warning);">
+                            <h4 style="color: var(--warning); margin-bottom: 1rem;"><i class="fas fa-bug"></i> تشريح
+                                رسالة تصيد</h4>
+                            <div
+                                style="font-family: monospace; background: #000; padding: 1rem; border-radius: 6px; font-size: 0.9rem; color: #ccc;">
+                                <span style="color: #666;">From:</span> <span
+                                    style="color: var(--accent);">support@bank-security-alert.com</span> (نطاق
+                                مشبوه)<br>
+                                <span style="color: #666;">Subject:</span> <span style="color: var(--warning);">تنبيه
+                                    عاجل: محاولة اختراق!</span> (إثارة الخوف)<br>
+                                <br>
+                                عزيزي العميل،<br>
+                                رصدنا نشاطاً غريباً. يرجى <a href="#"
+                                    style="color: blue; text-decoration: underline;">تحديث بياناتك فوراً</a> لتجنب
+                                الإيقاف.<br>
+                                <br>
+                                <span style="color: #666;">(رابط يؤدي لصفحة مزيفة لسرقة بياناتك)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Module 3: Prevention Checklist -->
+            <section id="checklist" style="margin-bottom: 5rem;">
+                <h2 class="glow-text" style="text-align: center; margin-bottom: 3rem;">أدوات الوقاية والحماية</h2>
+
+                <div class="topic-grid" style="grid-template-columns: repeat(3, 1fr);">
+                    <!-- Password -->
+                    <div style="text-align: center;">
+                        <div style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;"><i
+                                class="fas fa-key"></i></div>
+                        <h3>كلمات المرور</h3>
+                        <p style="font-size: 0.9rem;">استخدم عبارات مرور (Passphrases) طويلة ومعقدة، ولا تكررها أبداً.
+                            استخدم مدير كلمات مرور (Password Manager).</p>
+                    </div>
+                    <!-- 2FA -->
+                    <div style="text-align: center;">
+                        <div style="font-size: 3rem; color: var(--success); margin-bottom: 1rem;"><i
+                                class="fas fa-mobile-alt"></i></div>
+                        <h3>المصادقة الثنائية (2FA)</h3>
+                        <p style="font-size: 0.9rem;">فعل التحقق بخطوتين في كل حساب. حتى لو سرقت كلمة مرورك، لن يدخلوا
+                            الحساب بدون الرمز.</p>
+                    </div>
+                    <!-- Updates -->
+                    <div style="text-align: center;">
+                        <div style="font-size: 3rem; color: var(--secondary); margin-bottom: 1rem;"><i
+                                class="fas fa-sync"></i></div>
+                        <h3>التحديث المستمر</h3>
+                        <p style="font-size: 0.9rem;">حدث نظام التشغيل والتطبيقات دورياً. التحديثات غالباً ما تسد ثغرات
+                            أمنية خطيرة.</p>
+                    </div>
+                </div>
+
+                <div class="bg-glass"
+                    style="padding: 2rem; margin-top: 2rem; display: flex; align-items: center; justify-content: space-between;">
+                    <div>
+                        <h3>هل تشك في اختراق؟</h3>
+                        <p>لا تتردد في فصل الإنترنت عن جهازك فوراً واستشارة خبير.</p>
+                    </div>
+                    <a href="text-analysis.html" class="btn btn-primary">افحص رسائلك الآن</a>
+                </div>
+            </section>
+
+        </div>
+    </main>
+    <footer></footer>
+
+    <script src="../js/main.js"></script>
+</body>
+
+</html>

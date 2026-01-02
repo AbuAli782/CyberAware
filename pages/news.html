@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>CyberPulse | المجلة السيبرانية الأولى</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700&family=Reem+Kufi:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --mag-bg: #050510;
+            --mag-card: #0f1020;
+            --mag-border: rgba(59, 130, 246, 0.2);
+            --mag-accent: #00f3ff;
+            --mag-red: #ff3366;
+        }
+
+        body {
+            background-color: var(--mag-bg);
+            font-family: 'Cairo', sans-serif;
+            /* Standard Font */
+        }
+
+        /* Typography Override - Removed Reem Kufi */
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+        }
+
+        p {
+            line-height: 1.7;
+            color: #aaa;
+            font-size: 0.95rem;
+        }
+
+        /* --- TICKER --- */
+        .news-ticker-wrap {
+            background: linear-gradient(90deg, #b91d47, #e31e24);
+            color: white;
+            padding: 0.8rem 0;
+            font-weight: bold;
+            font-size: 0.95rem;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(227, 30, 36, 0.3);
+            z-index: 80;
+        }
+
+        .news-ticker-wrap:hover .ticker-move {
+            animation-play-state: paused;
+            /* User Request: Functional Ticker */
+        }
+
+        .ticker-label {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            background: #8a0e25;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            z-index: 2;
+        }
+
+        .ticker-move {
+            display: inline-block;
+            white-space: nowrap;
+            animation: ticker 40s linear infinite;
+            /* Slower for readability */
+        }
+
+        @keyframes ticker {
+            0% {
+                transform: translateX(100%);
+            }
+
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+
+        /* --- HERO GRID --- */
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .hero-main {
+            position: relative;
+            height: 450px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--mag-border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+
+        .hero-main:hover .hero-img {
+            transform: scale(1.03);
+        }
+
+        .hero-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.95), transparent);
+            padding: 2rem;
+            z-index: 10;
+        }
+
+        .hero-sub {
+            display: grid;
+            grid-template-rows: 1fr 1fr;
+            gap: 1rem;
+            height: 450px;
+        }
+
+        .sub-card {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--mag-border);
+        }
+
+        /* --- MEGA GRID --- */
+        .mega-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .news-card {
+            background: var(--mag-card);
+            border: 1px solid var(--mag-border);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: 0.3s;
+            display: none;
+            /* Hidden by default for Load More logic */
+            flex-direction: column;
+        }
+
+        .news-card.visible {
+            display: flex;
+        }
+
+        /* Show only visible ones */
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--mag-accent);
+        }
+
+        .card-img {
+            height: 180px;
+            background-color: #222;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .card-body {
+            padding: 1.2rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cat-tag {
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: var(--mag-accent);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            margin: 0 0 10px 0;
+            color: #fff;
+            line-height: 1.4;
+        }
+
+        .card-meta {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* --- SHOW MORE BUTTON --- */
+        .load-more-btn {
+            display: block;
+            width: 200px;
+            margin: 3rem auto 0;
+            padding: 1rem;
+            background: var(--mag-card);
+            border: 1px solid var(--mag-accent);
+            color: var(--mag-accent);
+            text-align: center;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .load-more-btn:hover {
+            background: var(--mag-accent);
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar-box {
+            background: var(--mag-card);
+            border: 1px solid var(--mag-border);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 900px) {
+
+            .hero-grid,
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-sub {
+                display: none;
+            }
+
+            /* Hide sub on mobile for simplicity */
+        }
+    </style>
+</head>
+
+<body>
+    <header></header> <!-- Global Header loaded via JS -->
+
+    <!-- BREAKING NEWS TICKER -->
+    <div class="news-ticker-wrap">
+        <div class="container" style="overflow: hidden; position:relative;">
+            <div class="ticker-label"><i class="fas fa-bolt"></i> عاجل</div>
+            <div class="ticker-move">
+                🔴 هجوم فدية يستهدف البنك المركزي الأوروبي ومطالب بـ 50 مليون دولار &nbsp;&nbsp;&nbsp; |
+                &nbsp;&nbsp;&nbsp;
+                ⚠️ مايكروسوفت تصدر تحديثاً طارئاً لسد ثغرة خطيرة في ويندوز 11 &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;
+                🤖 الذكاء الاصطناعي ينجح في اختراق كلمة مرور من 12 خانة في دقيقة واحدة &nbsp;&nbsp;&nbsp; |
+                &nbsp;&nbsp;&nbsp;
+                📉 انخفاض حاد في قيمة العملات الرقمية بعد سرقة محفظة مليارية &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;
+                🚨 اكتشاف مجموعة تجسس جديدة تستهدف شركات الطاقة في الشرق الأوسط &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;
+                📱 تحديث iOS 18 الجديد يغلق ثغرات Zero-Click خطيرة في iMessage &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;
+                🕵️‍♂️ القبض على "الظل الأسود".. أخطر هاكر مطلوب في أوروبا &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;
+                💻 جوجل كروم يبدأ بحجب ملفات الكوكيز نهائياً لجميع المستخدمين &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;
+                ☁️ تعطل خدمات أمازون السحابية AWS يسبب شللا في نصف الإنترنت &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;
+                🔒 "OpenAI" تطلق أداة جديدة لكشف الانتحال الأكاديمي بدقة 99% &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;
+                ⚔️ الحرب السيبرانية تتصاعد: هجمات DDoS متبادلة بين دول كبرى &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;
+                🌐 تقنية Li-Fi الجديدة تعد بإنترنت ضوئي أسرع 100 مرة من Wi-Fi &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;
+            </div>
+        </div>
+    </div>
+
+    <main class="container">
+
+        <!-- HERO GRID SECTION -->
+        <div class="hero-grid fade-in">
+            <!-- MAIN STORY -->
+            <div class="hero-main">
+                <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80"
+                    class="hero-img">
+                <div class="hero-content">
+                    <span class="cat-tag"
+                        style="background:var(--mag-red); color:#fff; padding:2px 8px; border-radius:4px;">قصة
+                        الغلاف</span>
+                    <h2 style="font-size: 2.2rem; color: #fff; margin: 10px 0; text-shadow: 0 4px 20px black;">
+                        حرب الظل: كيف تعيد تقنيات "التزييف العميق" رسم خريطة النزاعات الدولية؟
+                    </h2>
+                    <p style="color: #ddd; max-width: 90%;">
+                        تقرير حصري يكشف عن استخدام جيوش إلكترونية لتقنيات Deepfake لبث الذعر والتلاعب بالرأي العام.
+                    </p>
+                </div>
+            </div>
+
+            <!-- SUB STORIES -->
+            <div class="hero-sub">
+                <div class="sub-card" style="height: 100%;">
+                    <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&q=80"
+                        class="hero-img" style="filter: brightness(0.8);"> <!-- Reduced Filter -->
+                    <div class="hero-content" style="padding: 1.5rem;">
+                        <span class="cat-tag">اختراق</span>
+                        <h3 style="font-size: 1.2rem; color: #fff; margin: 5px 0;">تسريب بيانات مليار مستخدم من Yahoo
+                        </h3>
+                    </div>
+                </div>
+                <div class="sub-card" style="height: 100%;">
+                    <img src="https://images.unsplash.com/photo-1629654297299-c8506221ca97?auto=format&fit=crop&q=80"
+                        class="hero-img" style="filter: brightness(0.9);">
+                    <!-- Increased Brightness for Linux/Tech feel -->
+                    <div class="hero-content" style="padding: 1.5rem;">
+                        <span class="cat-tag">أدوات</span>
+                        <h3 style="font-size: 1.2rem; color: #fff; margin: 5px 0;">أفضل 5 توزيعات Linux لعام 2026</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-wrapper">
+            <!-- MAIN CONTENT -->
+            <div class="main-column">
+                <h3
+                    style="margin-bottom: 2rem; border-right: 4px solid var(--mag-accent); padding-right: 15px; color: #fff;">
+                    آخر الأخبار والمقالات (60)</h3>
+
+                <div id="mega-news-grid" class="mega-grid">
+                    <!-- JS will populate cards here -->
+                </div>
+
+                <button id="load-more" class="load-more-btn">عرض المزيد <i class="fas fa-chevron-down"></i></button>
+            </div>
+
+            <!-- SIDEBAR -->
+            <aside>
+                <div class="sidebar-box">
+                    <h4 style="color:var(--mag-accent); margin-top:0;">الأكثر قراءة</h4>
+                    <ul style="list-style:none; padding:0;">
+                        <li style="border-bottom:1px solid #333; padding:10px 0;">
+                            <a href="#" style="text-decoration:none; color:#ddd; font-size:0.9rem;">كيف تحمي هاتفك من
+                                برامج التجسس؟</a>
+                        </li>
+                        <li style="border-bottom:1px solid #333; padding:10px 0;">
+                            <a href="#" style="text-decoration:none; color:#ddd; font-size:0.9rem;">شرح ثغرة XSS
+                                للمبتدئين</a>
+                        </li>
+                        <li style="border-bottom:1px solid #333; padding:10px 0;">
+                            <a href="#" style="text-decoration:none; color:#ddd; font-size:0.9rem;">أهم 10 شهادات في
+                                الأمن السيبراني</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-box" style="text-align: center; border: 1px dashed var(--mag-accent);">
+                    <i class="fas fa-envelope fa-2x" style="color: var(--mag-accent); margin-bottom: 1rem;"></i>
+                    <h4 style="color: #fff; margin:0 0 10px 0;">النشرة البريدية</h4>
+                    <input type="email" placeholder="بريدك الإلكتروني"
+                        style="width: 100%; padding: 8px; margin-bottom: 10px; background: #222; border:none; color:#fff;">
+                    <button class="btn btn-primary" style="width: 100%;">اشترك</button>
+                </div>
+            </aside>
+        </div>
+
+    </main>
+
+    <footer></footer>
+    <script src="../js/main.js"></script>
+    <script>
+        // Generate 60 News Cards
+        const newsContainer = document.getElementById('mega-news-grid');
+        const loadMoreBtn = document.getElementById('load-more');
+        const categories = ['Threats', 'AI', 'Cloud', 'Mobile', 'Privacy', 'Crypto', 'Hacking', 'Defense'];
+
+        // 24 Unique High-Quality Cyber/Tech Images (Will cycle through them)
+        const images = [
+            'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=500',
+            'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=500',
+            'https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=500',
+            'https://images.unsplash.com/photo-1544197150-b99a580bb7f8?w=500',
+            'https://images.unsplash.com/photo-1563206767-5b1d972e9fb9?w=500',
+            'https://images.unsplash.com/photo-1614064641938-3e858a9e560c?w=500',
+            'https://images.unsplash.com/photo-1510511459019-5dda7724fd82?w=500',
+            'https://images.unsplash.com/photo-1558494949-ef527b00ea83?w=500',
+            'https://images.unsplash.com/photo-1510915228340-29c85a43dcfe?w=500',
+            'https://images.unsplash.com/photo-1523961131990-5ea7c61b2107?w=500',
+            'https://images.unsplash.com/photo-1591696205602-2f950c417cb9?w=500',
+            'https://images.unsplash.com/photo-1504384308090-c54be3855033?w=500',
+            'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=500',
+            'https://images.unsplash.com/photo-1503551723145-6c0407420518?w=500',
+            'https://images.unsplash.com/photo-1516110833967-0b5716ca1387?w=500',
+            'https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?w=500',
+            'https://images.unsplash.com/photo-1573164713714-d95e436ab8d6?w=500',
+            'https://images.unsplash.com/photo-1555421689-d68471e189f2?w=500',
+            'https://images.unsplash.com/photo-1596766185859-e935e4eeb0e1?w=500',
+            'https://images.unsplash.com/photo-1552053831-71594a27632d?w=500',
+            'https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=500',
+            'https://images.unsplash.com/photo-1526628953301-3e589a6a8b74?w=500',
+            'https://images.unsplash.com/photo-1563986768609-322da13575f3?w=500',
+            'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=500'
+        ];
+
+        const coreTitles = [
+            "اكتشاف برمجية خبيثة في 100 تطبيق أندرويد",
+            "جوجل تطلق أداة جديدة لفحص الروابط المشبوهة",
+            "ارتفاع هجمات التصيد الصوتي بنسبة 500%",
+            "ثغرة في بروتوكول Bluetooth تعرض الملايين للخطر",
+            "كيف تحمي شبكة منزلك من الاختراق؟",
+            "تحليل لهجوم SolarWinds الأخير",
+            "مستقبل الأمن السيبراني في عصر الحوسبة الكمية",
+            "تسريب قاعدة بيانات لمستشفى حكومي",
+            "أفضل ممارسات كلمات المرور لعام 2026",
+            "هل يمكن للذكاء الاصطناعي استبدال المحللين الأمنيين؟",
+            "الجيش الأمريكي يختبر نظام دفاع سيبراني جديد",
+            "الصين تطلق تشريعات صارمة لخصوصية البيانات",
+            "ما هو Zero Trust Architecture ولماذا تحتاجه؟",
+            "اختراق منصة تداول عملات رقمية كبرى",
+            "تحديث أمني عاجل لأجهزة iPhone",
+            "كيف تكشف رسائل البريد الإلكتروني الاحتيالية؟",
+            "مقارنة بين Kali Linux و Parrot OS",
+            "دور البلوك تشين في تأمين إنترنت الأشياء",
+            "لماذا تفشل برامج مكافحة الفيروسات التقليدية؟",
+            "تقرير: تكلفة الجرائم الإلكترونية ستصل لـ 10 تريليون دولار",
+            "نصائح لتأمين العمل عن بعد",
+            "شرح مفهوم الهندسة الاجتماعية العكسية",
+            "أدوات مجانية لفحص الثغرات في المواقع",
+            "قصص واقعية من قراصنة القبعات البيضاء"
+        ];
+
+        // Generate additional titles to reach 60
+        let titles = [...coreTitles];
+        for (let i = 0; i < 36; i++) {
+            titles.push(coreTitles[i % coreTitles.length] + ` (تحديث ${i + 1})`);
+        }
+
+        let html = '';
+        titles.forEach((title, i) => {
+            const cat = categories[i % categories.length];
+            const img = images[i % images.length]; // Use Module just in case array lengths mismatch
+            html += `
+            <article class="news-card fade-in" style="animation-delay: ${(i % 8) * 0.05}s">
+                <div class="card-img" style="background-image: url('${img}');"></div>
+                <div class="card-body">
+                    <span class="cat-tag">${cat}</span>
+                    <h4 class="card-title">${title}</h4>
+                    <div class="card-meta">
+                        <span><i class="far fa-clock"></i> منذ ${Math.floor(Math.random() * 24) + 1} ساعة</span>
+                        <a href="#" style="color:var(--mag-accent); text-decoration:none;">اقرأ المزيد</a>
+                    </div>
+                </div>
+            </article>
+            `;
+        });
+        newsContainer.innerHTML = html;
+
+        // Load More Logic (Updated for 60 items)
+        let visibleCount = 12; // Start with 12
+        const allCards = document.querySelectorAll('.news-card');
+
+        function updateVisibility() {
+            allCards.forEach((card, index) => {
+                if (index < visibleCount) {
+                    card.classList.add('visible');
+                }
+            });
+            if (visibleCount >= allCards.length) {
+                loadMoreBtn.style.display = 'none';
+            }
+        }
+
+        // Initialize First Batch
+        updateVisibility();
+
+        loadMoreBtn.addEventListener('click', () => {
+            visibleCount += 12; // Load 12 more at a time
+            updateVisibility();
+        });
+
+    </script>
+</body>
+
+</html>

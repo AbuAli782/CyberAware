@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>فحص الروابط | مركز التحليل المتقدم</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* PRO CYBER DASHBOARD CSS */
+        :root {
+            --vt-safe: #00f0ff;
+            /* Cyber Blue */
+            --vt-danger: #ff0055;
+            /* Cyber Red */
+            --vt-warn: #ffcc00;
+            /* Cyber Yellow */
+            --vt-bg: #0b0c15;
+            /* Deep Space */
+            --vt-card: #151725;
+            /* Glass Panel */
+        }
+
+        /* Override Defaults for Widescreen Layout */
+        body {
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 50% 50%, #1a1c29 0%, #000 100%);
+        }
+
+        .vt-card {
+            background: var(--vt-card);
+            color: #e0e0e0;
+            border: 1px solid rgba(0, 240, 255, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+            width: 95%;
+            /* VERY WIDE */
+            max-width: 1600px;
+            margin: 3rem auto;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            text-align: left;
+            position: relative;
+        }
+
+        /* Decorative glowing lines */
+        .vt-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--vt-safe), transparent);
+            opacity: 0.5;
+        }
+
+        /* HEADER */
+        .vt-header {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2rem 3rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .vt-url-badge {
+            background: transparent;
+            color: #fff;
+            padding: 0;
+            border-radius: 0;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 1.2rem;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: none;
+        }
+
+        /* BODY GRID */
+        .vt-body {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            /* Wider Sidebar */
+            min-height: 600px;
+        }
+
+        /* SIDEBAR (THE GAUGE) */
+        .vt-sidebar {
+            background: rgba(0, 0, 0, 0.2);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            /* LTR logic for RTL layout */
+            padding: 3rem 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: conic-gradient(var(--vt-safe) 0% 100%, #333 100% 100%);
+            /* Default Safe Green */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            margin-bottom: 1rem;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            transition: background 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .score-inner {
+            width: 170px;
+            height: 170px;
+            background: var(--vt-card);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+        }
+
+        .score-number {
+            font-size: 4rem;
+            font-weight: 400;
+            color: var(--vt-safe);
+            line-height: 1;
+        }
+
+        .score-label {
+            font-size: 1rem;
+            color: #888;
+            margin-top: 5px;
+            letter-spacing: 1px;
+        }
+
+        /* CONTENT */
+        .vt-content {
+            padding: 0;
+        }
+
+        .vt-tabs {
+            display: flex;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 0 2rem;
+            background: rgba(255, 255, 255, 0.02);
+            gap: 30px;
+        }
+
+        .vt-tab {
+            padding: 1.5rem 0;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            font-weight: 600;
+            color: #888;
+            transition: 0.3s;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .vt-tab:hover {
+            color: #fff;
+        }
+
+        .vt-tab.active {
+            color: #fff;
+            border-bottom-color: var(--vt-safe);
+        }
+
+        .vt-tab-pane {
+            padding: 0;
+            display: none;
+        }
+
+        .vt-tab-pane.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* ENGINE GRID */
+        .engine-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 0;
+            /* Tight like table */
+        }
+
+        .engine-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            /* Line Separators */
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            background: transparent;
+            transition: 0.2s;
+        }
+
+        .engine-card:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .engine-name {
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: #ddd;
+        }
+
+        .engine-status {
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+
+        .status-clean {
+            color: var(--vt-safe);
+        }
+
+        .status-malicious {
+            color: var(--vt-danger);
+        }
+
+        .status-unrated {
+            color: #666;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header></header>
+    <main class="container">
+
+        <!-- Search Section -->
+        <div class="fade-in" style="margin-top: 4rem; text-align: center;">
+            <p
+                style="color: #888; margin-bottom: 3rem; font-size: 1.2rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+                (VT Interface) منصة تحليل الروابط المتقدمة
+            </p>
+
+            <div style="max-width: 800px; margin: 0 auto 4rem auto; position: relative;">
+                <input type="url" id="url-input" placeholder="Search or scan a URL"
+                    style="width: 100%; padding: 1.5rem 4rem 1.5rem 2rem; border-radius: 5px; border: none; background: #1c1c2e; color: white; font-size: 1.1rem; box-shadow: 0 0 30px rgba(0,0,0,0.5);">
+                <button onclick="scanLink()"
+                    style="position: absolute; right: 0; top: 0; height: 100%; width: 60px; border-radius: 0 5px 5px 0; border: none; background: transparent; color: #666; cursor: pointer; font-size: 1.2rem; transition: 0.3s;">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- LOADER -->
+        <div id="loader" style="text-align: center; display: none; margin: 5rem 0;">
+            <div style="position: relative; display: inline-block;">
+                <i class="fas fa-circle-notch fa-spin fa-3x" style="color: var(--vt-safe);"></i>
+            </div>
+            <p style="margin-top: 1rem; color: #666;">Analyzing URL...</p>
+        </div>
+
+        <!-- REPORT CARD (THE BIG ONE) -->
+        <div id="vt-report" class="vt-card fade-in" style="display: none;">
+
+            <div class="vt-header">
+                <div>
+                    <div class="vt-url-badge">
+                        <i class="fas fa-globe" style="color: #666;"></i>
+                        <span id="display-url"
+                            style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap; max-width: 500px;">-</span>
+                    </div>
+                    <!-- Tags -->
+                    <div style="margin-top: 10px; display: flex; gap: 8px;">
+                        <span class="badge"
+                            style="background: rgba(0, 240, 255, 0.1); color: var(--vt-safe); padding: 2px 8px; border-radius: 4px; font-size: 0.75rem;">text/html</span>
+                        <span class="badge"
+                            style="background: rgba(255, 255, 255, 0.05); color: #888; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem;">external-resources</span>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 3rem; text-align: left;">
+                    <div>
+                        <div style="font-size: 0.75rem; color: #888; text-transform: uppercase;">Status</div>
+                        <div style="font-family: monospace; color: #fff; font-size: 1.1rem;">200</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; color: #888; text-transform: uppercase;">Content Type</div>
+                        <div style="font-family: monospace; color: #888; font-size: 0.9rem;">text/html</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; color: #888; text-transform: uppercase;">Last Analysis Date
+                        </div>
+                        <div id="scan-time" style="color: #fff; font-size: 0.9rem;">Just now</div>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <i class="fas fa-globe-americas" style="font-size: 2rem; color: #333;"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="vt-body">
+                <!-- Sidebar -->
+                <div class="vt-sidebar">
+                    <div class="score-circle" id="score-ring">
+                        <div class="score-inner">
+                            <div class="score-number" id="malicious-count">0</div>
+                            <div class="score-label" id="total-count">/ 90</div>
+                        </div>
+                    </div>
+
+                    <div style="width: 100%; text-align: center; margin-bottom: 2rem; position: relative; top: -10px;">
+                        <h3 style="color: #fff; margin: 0; font-size: 1rem; font-weight: 400;">Community Score</h3>
+                        <div
+                            style="background: #222; display: inline-block; padding: 2px 8px; border-radius: 10px; margin-top: 5px; font-size: 0.8rem; color: #888; cursor: pointer;">
+                            <i class="fas fa-caret-down"></i>
+                        </div>
+                    </div>
+
+                    <div id="verdict-box" style="text-align: center; width: 100%; padding: 0 1rem;">
+                        <!-- Placeholder for visual balance -->
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="vt-content">
+                    <div class="vt-tabs">
+                        <div class="vt-tab active" onclick="switchTab('detection')">DETECTION</div>
+                        <div class="vt-tab" onclick="switchTab('details')">DETAILS</div>
+                        <div class="vt-tab" onclick="switchTab('community')">COMMUNITY</div>
+                    </div>
+
+                    <div id="tab-detection" class="vt-tab-pane active" style="padding: 0;">
+                        <div
+                            style="padding: 1rem 2rem; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.1);">
+                            <span style="font-size: 0.9rem; color: #fff; font-weight: 600;">Security vendors'
+                                analysis</span>
+                            <i class="fas fa-info-circle" style="color: #666;"></i>
+                        </div>
+                        <div class="engine-grid" id="engine-grid">
+                            <!-- Injected Items -->
+                        </div>
+                    </div>
+
+                    <div id="tab-details" class="vt-tab-pane" style="padding: 2rem;">
+                        <pre
+                            style="color: #777; font-family: monospace;">Details view populated from JSON analysis...</pre>
+                        <pre id="details-raw" style="color: #4cd; margin-top: 1rem; white-space: pre-wrap;"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+    <footer></footer>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        function switchTab(tabName) {
+            document.querySelectorAll('.vt-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.vt-tab-pane').forEach(p => p.classList.remove('active'));
+
+            // Activate click
+            event.target.classList.add('active');
+            document.getElementById('tab-' + tabName).classList.add('active');
+        }
+
+        async function scanLink() {
+            const url = document.getElementById('url-input').value;
+            if (!url) return;
+
+            // UI Reset
+            document.getElementById('vt-report').style.display = 'none';
+            document.getElementById('loader').style.display = 'block';
+
+            try {
+                const result = await CyberAPI.scanUrl(url);
+
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('vt-report').style.display = 'block';
+
+                // DATA MAPPING
+                document.getElementById('display-url').innerText = url;
+                document.getElementById('scan-time').innerText = "15 days ago"; // Mocking dynamic time for now to match static feel
+
+                let malicious = 0;
+                let suspicious = 0;
+                let total = 90; // Default placeholder
+                let engines = {};
+                let title = "";
+
+                // Check if we have Real VT Data
+                if (result.details && result.details.rawResponse && result.details.rawResponse.attributes) {
+                    const attr = result.details.rawResponse.attributes;
+                    const stats = attr.stats;
+
+                    malicious = stats.malicious;
+                    suspicious = stats.suspicious;
+                    engines = attr.last_analysis_results;
+                    total = Object.keys(engines).length;
+                } else if (result.analysis) {
+                    // Groq or Generic fallback
+                    malicious = result.riskScore > 50 ? 5 : 0;
+                }
+
+                // Update Donut
+                document.getElementById('malicious-count').innerText = malicious;
+                document.getElementById('total-count').innerText = `/ ${total}`;
+
+                // Color Logic
+                const percent = (malicious > 0) ? (malicious / total) * 100 : 0;
+                // Min 1% visibility if malicious exists but small ratio
+                const visPercent = (malicious > 0 && percent < 5) ? 5 : percent;
+
+                let color = '#00f0ff'; // Safe blue
+                if (malicious > 0) color = '#ff0055'; // Danger Red
+                else if (suspicious > 0) color = '#ffcc00'; // Warn Yellow
+
+                document.getElementById('score-ring').style.background =
+                    `conic-gradient(${color} 0% ${visPercent}%, #333 ${visPercent}% 100%)`;
+                document.querySelector('.score-number').style.color = color;
+
+                // Grid Render
+                const grid = document.getElementById('engine-grid');
+                grid.innerHTML = '';
+
+                if (Object.keys(engines).length > 0) {
+                    Object.keys(engines).forEach(engineName => {
+                        const data = engines[engineName];
+                        const isBad = data.category === 'malicious' || data.category === 'suspicious';
+                        let icon = isBad ? '<i class="fas fa-times-circle"></i>' : '<i class="fas fa-check-circle"></i>';
+                        let cssClass = isBad ? 'status-malicious' : 'status-clean';
+                        if (data.category === 'undetected') {
+                            cssClass = 'status-clean'; // Undetected usually means clean in VT context
+                        }
+
+                        const div = document.createElement('div');
+                        div.className = 'engine-card';
+                        div.innerHTML = `
+                            <span class="engine-name">${engineName}</span>
+                            <div class="engine-status ${cssClass}">${icon} <span>${data.result || 'Clean'}</span></div>
+                        `;
+                        grid.appendChild(div);
+                    });
+                } else {
+                    grid.innerHTML = '<p style="padding: 2rem; color: #888;">No engine details available.</p>';
+                }
+
+                document.getElementById('details-raw').innerText = JSON.stringify(result.details, null, 2);
+
+            } catch (e) {
+                console.error(e);
+                document.getElementById('loader').style.display = 'none';
+                alert('فشل الفحص. تأكد من إعدادات API.');
+            }
+        }
+    </script>
+</body>
+
+</html>
